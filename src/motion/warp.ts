@@ -8,7 +8,7 @@ export function swayFields(dx: Float32Array, dy: Float32Array, cols: number, row
   field(dy, cols, rows, (x, y) => p.amp * loopNoise(n, x * p.scale, y * p.scale + 90, theta, p.speed))
 }
 
-const at = (hi: Float32Array, w: number, h: number, x: number, y: number, c: number) => {
+export const at = (hi: Float32Array, w: number, h: number, x: number, y: number, c: number) => {
   x = x < 0 ? 0 : x > w - 1 ? w - 1 : x
   y = y < 0 ? 0 : y > h - 1 ? h - 1 : y
   const x0 = Math.floor(x)

@@ -1,5 +1,6 @@
 import { cutoff } from '../image/background'
 import { lum } from '../image/tone'
+import { brailleMask } from '../chars/braille'
 import { bucketOf, makeBuckets } from '../chars/buckets'
 import { ditherLevels } from '../chars/dither'
 import { sobel, edgeDir } from '../chars/edges'
@@ -12,8 +13,9 @@ import { makeNoise } from '../motion/loop'
 import { hueField, pickInBucket, shimmerField, sparkleField } from '../motion/shimmer'
 import { ease, easeK, hysteresis } from '../motion/smoothing'
 import { sweepOffset } from '../motion/sweep'
-import { sampleWarped, swayFields } from '../motion/warp'
+import { at, sampleWarped, swayFields } from '../motion/warp'
 import type { Settings } from '../settings'
+import { HI } from '../image/sample'
 import { type FrameBuffer, type SourceImage, makeFrame } from './types'
 
 export class Engine {
@@ -32,6 +34,7 @@ export class Engine {
   private cur = new Float32Array(0) // smoothed brightness, per cell
   private idx = new Int16Array(0) // last ramp position, for hysteresis
   private primed = false
+  private sub = new Float32Array(8)
   private n4 = makeNoise()
   private memo = new Map<string, unknown>()
   private memoSrc: SourceImage | null = null
@@ -91,6 +94,7 @@ export class Engine {
     const shim = c.bucket > 1 && m.shimmer > 0 ? this.shim : null
     if (shim) shimmerField(shim, cols, rows, theta, this.n4)
     const bk = shim ? this.cached(src, `b${nr}${c.bucket}`, () => ({ r: makeBuckets(nr, c.bucket), of: bucketOf(nr, c.bucket) })) : null
+    const braille = c.mode === 'braille' && g.braille >= 0
     const k = easeK(m.smooth, dt)
     const hue = m.hue > 0 ? this.hue : null
     if (hue) hueField(hue, cols, rows, theta, this.n4, m.hue)
@@ -150,6 +154,24 @@ export class Engine {
       if (useEdge && b > 0.02 && mag[i] > c.edgeThreshold) {
         gi = g.edge[edgeDir(gx[i], gy[i])]
         level = Math.max(b, c.edge)
+      }
+      if (braille) {
+        // 2x4 sub-pixels per cell, read from the hi-res copy at the swayed position
+        const cx = i % cols
+        const cy = (i / cols) | 0
+        const ox = this.dx[i] * HI
+        const oy = this.dy[i] * HI
+        for (let k = 0; k < 8; k++) {
+          const x = cx * HI + ((k & 1) + 0.5) * (HI / 2) - 0.5 + (m.sway.amp > 0 ? ox : 0)
+          const y = cy * HI + ((k >> 1) + 0.5) * (HI / 4) - 0.5 + (m.sway.amp > 0 ? oy : 0)
+          let sv = lum(at(src.hi, src.hw, src.hh, x, y, 0), at(src.hi, src.hw, src.hh, x, y, 1), at(src.hi, src.hw, src.hh, x, y, 2))
+          if (inv) sv = 1 - sv
+          if (flow) sv += flow[i]
+          this.sub[k] = sv * keep[i] * cutoff(sv, s.bg.cutoff, s.bg.soft)
+        }
+        const mask = brailleMask(this.sub, c.brailleT)
+        gi = mask ? g.braille + mask - 1 : g.list.indexOf(' ')
+        level = mask ? Math.max(b, 0.3) : 0
       }
       fb.glyph[i] = gi
       fb.level[i] = level
