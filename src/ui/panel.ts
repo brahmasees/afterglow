@@ -1,0 +1,51 @@
+import { type FolderApi, Pane } from 'tweakpane'
+import { RAMPS } from '../chars/ramps'
+import type { Settings } from '../settings'
+import { loadJson, reset, saveJson } from './persistence'
+
+const opts = (a: string[]) => Object.fromEntries(a.map((x) => [x, x]))
+
+// one folder open at a time; onChange fires after any edit
+export function createPanel(container: HTMLElement, s: Settings, onChange: () => void) {
+  const refreshAll = () => (pane.refresh(), onChange())
+  const pane = new Pane({ container })
+  const folders: FolderApi[] = []
+  const folder = (title: string, open = false) => {
+    const f = pane.addFolder({ title, expanded: open })
+    f.on('fold', (e) => e.expanded && folders.forEach((o) => o !== f && (o.expanded = false)))
+    folders.push(f)
+    return f
+  }
+  const num = <T extends object>(f: FolderApi, o: T, k: keyof T & string, min: number, max: number, step = 0.01, label = k) =>
+    f.addBinding(o, k, { min, max, step, label })
+
+  const grid = folder('grid', true)
+  num(grid, s, 'cols', 60, 300, 1)
+  num(grid, s, 'charAspect', 0.4, 0.8)
+
+  const chars = folder('characters')
+  chars.addBinding(s.chars, 'ramp', { options: opts(Object.keys(RAMPS)) })
+  chars.addBinding(s.chars, 'custom')
+  chars.addBinding(s.chars, 'invert')
+
+  const color = folder('color')
+  num(color, s.tone, 'brightness', -0.5, 0.5)
+  num(color, s.tone, 'contrast', 0.3, 2.5)
+  num(color, s.tone, 'gamma', 0.3, 3)
+  num(color, s.tone, 'saturation', 0, 2.5)
+
+  const bg = folder('background')
+  num(bg, s.bg, 'cutoff', 0, 1)
+  num(bg, s.bg, 'soft', 0, 0.4)
+  bg.addBinding(s.bg, 'color')
+
+  const file = folder('settings')
+  const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' })
+  pick.onchange = async () => pick.files?.[0] && (await loadJson(pick.files[0], s), refreshAll())
+  file.addButton({ title: 'save json' }).on('click', () => saveJson(s))
+  file.addButton({ title: 'load json' }).on('click', () => pick.click())
+  file.addButton({ title: 'reset' }).on('click', () => (reset(s), refreshAll()))
+
+  pane.on('change', onChange)
+  return { pane, open: (i: number) => (folders[i].expanded = true), refresh: refreshAll }
+}

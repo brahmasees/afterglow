@@ -1,26 +1,82 @@
+import './ui/theme.css'
+import { glyphTable } from './chars/glyphs'
 import { Engine } from './engine/frame'
-import { RAMPS } from './chars/ramps'
-import { defaults } from './settings'
-import { loadFile } from './image/load'
-import { buildSource, makeRaw } from './image/source'
+import { loadFile, loadUrl } from './image/load'
+import { type Raw, buildSource, makeRaw } from './image/source'
 import { draw } from './render/canvas2d'
+import { defaults } from './settings'
+import { loadJson } from './ui/persistence'
+import { createPanel } from './ui/panel'
+import { initSearch } from './ui/search'
+import type { ViewMode } from './view/compositor'
+import { createViewer } from './view/viewer'
 
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const s = defaults()
-const canvas = document.createElement('canvas')
-canvas.width = canvas.height = 1000
-document.body.append(canvas)
 const engine = new Engine()
+const viewer = createViewer($<HTMLCanvasElement>('view'))
+const ascii = document.createElement('canvas')
+let cover: ImageBitmap | null = null
+let raw: Raw | null = null
+let src: ReturnType<typeof buildSource> | null = null
+let dirty = true
 
-async function show(f: Blob) {
-  const bm = await loadFile(f)
-  const src = buildSource(makeRaw(bm, s.cols, s.charAspect), s)
-  const glyphs = [...RAMPS[s.chars.ramp]]
-  draw(canvas, engine.frame(src, s, glyphs), glyphs, s)
+function refresh() {
+  if (cover && (!raw || raw.cols !== s.cols || raw.rows !== rowsNow())) raw = makeRaw(cover, s.cols, s.charAspect)
+  if (raw) src = buildSource(raw, s)
+  dirty = true
+}
+const rowsNow = () => Math.max(1, Math.round(s.cols * (cover!.height / cover!.width) * s.charAspect))
+
+function frame() {
+  requestAnimationFrame(frame)
+  if (!dirty || !src || !cover) return
+  dirty = false
+  const glyphs = glyphTable(s.chars)
+  const w = 1200
+  ascii.width = w
+  ascii.height = Math.round((w / src.cols / s.charAspect) * src.rows)
+  draw(ascii, engine.frame(src, s, glyphs), glyphs, s)
+  viewer.draw(ascii, cover)
+}
+requestAnimationFrame(frame)
+
+async function show(load: Promise<ImageBitmap>) {
+  cover = await load
+  raw = null
+  $('empty').hidden = true
+  $('view').hidden = false
+  refresh()
 }
 
+const panel = createPanel($('panel'), s, refresh)
+initSearch($<HTMLFormElement>('search'), $('results'), (a) => show(loadUrl(a.art)))
+$<HTMLInputElement>('file').onchange = (e) => {
+  const f = (e.target as HTMLInputElement).files?.[0]
+  if (f) show(loadFile(f))
+}
 addEventListener('dragover', (e) => e.preventDefault())
 addEventListener('drop', (e) => {
   e.preventDefault()
   const f = e.dataTransfer?.files[0]
-  if (f) show(f)
+  if (!f) return
+  if (f.name.endsWith('.json')) loadJson(f, s).then(panel.refresh)
+  else show(loadFile(f))
+})
+
+const setMode = (m: ViewMode) => {
+  viewer.setMode(m)
+  document.querySelectorAll<HTMLElement>('.modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m))
+  dirty = true
+}
+viewer.onWipe = () => (dirty = true)
+document.querySelectorAll<HTMLElement>('.modes button').forEach((b) => (b.onclick = () => setMode(b.dataset.mode as ViewMode)))
+setMode('full')
+
+addEventListener('keydown', (e) => {
+  if ((e.target as HTMLElement).matches('input, textarea')) return
+  if (e.key === '1') setMode('full')
+  if (e.key === '2') setMode('side')
+  if (e.key === '3') setMode('wipe')
+  if (e.key === 's') $('panel').classList.toggle('off')
 })
