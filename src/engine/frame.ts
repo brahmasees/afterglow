@@ -8,6 +8,7 @@ import { GRADIENTS, gradientLut, parseHex } from '../color/gradient'
 import { kmeans, nearest } from '../color/palette'
 import { flowField } from '../motion/flow'
 import { makeNoise } from '../motion/loop'
+import { sampleWarped, swayFields } from '../motion/warp'
 import type { Settings } from '../settings'
 import { type FrameBuffer, type SourceImage, makeFrame } from './types'
 
@@ -18,6 +19,9 @@ export class Engine {
   private gx = new Float32Array(0)
   private gy = new Float32Array(0)
   private flow = new Float32Array(0)
+  private dx = new Float32Array(0)
+  private dy = new Float32Array(0)
+  private px = new Float32Array(0)
   private n4 = makeNoise()
   private memo = new Map<string, unknown>()
   private memoSrc: SourceImage | null = null
@@ -37,16 +41,25 @@ export class Engine {
     this.gx = new Float32Array(n)
     this.gy = new Float32Array(n)
     this.flow = new Float32Array(n)
+    this.dx = new Float32Array(n)
+    this.dy = new Float32Array(n)
+    this.px = new Float32Array(n * 3)
   }
 
   frame(src: SourceImage, s: Settings, g: Glyphs, theta = 0): FrameBuffer {
-    const { cols, rows, grid, keep } = src
+    const { cols, rows, keep } = src
     const n = cols * rows
     this.resize(n, cols, rows)
     const { fb, L, mag, gx, gy } = this
     const nr = g.ramp.length
     const c = s.chars
     const m = s.motion
+    let grid = src.grid
+    if (m.sway.amp > 0) {
+      swayFields(this.dx, this.dy, cols, rows, theta, m.sway, this.n4)
+      sampleWarped(this.px, src.hi, src.hw, src.hh, cols, rows, this.dx, this.dy)
+      grid = this.px
+    }
     const flow = m.flow.amp > 0 ? this.flow : null
     if (flow) flowField(flow, cols, rows, theta, m.flow, this.n4)
     const inv = c.invert
@@ -64,13 +77,17 @@ export class Engine {
         ? null
         : this.cached(src, `d${nr}${inv}${s.bg.cutoff}${s.bg.soft}${c.dither}`, () => {
             const base = new Float32Array(n)
-            for (let i = 0; i < n; i++) base[i] = L[i] * cutoff(L[i], s.bg.cutoff, s.bg.soft) * keep[i]
+            for (let i = 0; i < n; i++) {
+              const l = lum(src.grid[i * 3], src.grid[i * 3 + 1], src.grid[i * 3 + 2])
+              const v = inv ? 1 - l : l
+              base[i] = v * cutoff(v, s.bg.cutoff, s.bg.soft) * keep[i]
+            }
             const q = ditherLevels(base, cols, rows, nr, c.dither as 'fs' | 'atkinson')
             return base.map((b, i) => (b > 0 ? q[i] - b : 0))
           })
 
     const col = s.color
-    const pal = col.mode === 'palette' ? this.cached(src, `p${col.paletteN}`, () => kmeans(grid, col.paletteN)) : null
+    const pal = col.mode === 'palette' ? this.cached(src, `p${col.paletteN}`, () => kmeans(src.grid, col.paletteN)) : null
     const lut = col.mode === 'gradient' ? this.cached(src, `g${col.gradient}`, () => gradientLut(GRADIENTS[col.gradient])) : null
     const mono = col.mode === 'mono' ? parseHex(col.mono) : null
 

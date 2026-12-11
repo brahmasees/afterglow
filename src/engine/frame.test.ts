@@ -10,7 +10,14 @@ const src = (): SourceImage => ({
   grid: new Float32Array([1, 1, 1, 0, 0, 0]), hi: new Float32Array(0),
   keep: new Float32Array([1, 1]), border: [0, 0, 0],
 })
-const s = () => ({ ...defaults(), chars: { ...defaults().chars, ramp: 'classic' } })
+// motion off: these tests check the static mapping
+const s = () => {
+  const o = defaults()
+  o.chars.ramp = 'classic'
+  o.motion.flow.amp = 0
+  o.motion.sway.amp = 0
+  return o
+}
 
 test('bright is dense, dark is blank', () => {
   const g = glyphTable(s())
