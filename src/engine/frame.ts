@@ -1,30 +1,106 @@
 import { cutoff } from '../image/background'
 import { lum } from '../image/tone'
 import { rampIndex } from '../chars/ramps'
+import { ditherLevels } from '../chars/dither'
+import { sobel, edgeDir } from '../chars/edges'
+import type { Glyphs } from '../chars/glyphs'
+import { GRADIENTS, gradientLut, parseHex } from '../color/gradient'
+import { kmeans, nearest } from '../color/palette'
 import type { Settings } from '../settings'
 import { type FrameBuffer, type SourceImage, makeFrame } from './types'
 
 export class Engine {
   fb: FrameBuffer = makeFrame(0, 0)
+  private L = new Float32Array(0)
+  private mag = new Float32Array(0)
+  private gx = new Float32Array(0)
+  private gy = new Float32Array(0)
+  private memo = new Map<string, unknown>()
+  private memoSrc: SourceImage | null = null
 
-  // glyphs: the glyph table. Index into it is what the frame stores.
-  frame(src: SourceImage, s: Settings, glyphs: string[]): FrameBuffer {
+  // values that depend only on the source and a few settings
+  private cached<T>(src: SourceImage, key: string, fn: () => T): T {
+    if (src !== this.memoSrc) (this.memo.clear(), (this.memoSrc = src))
+    if (!this.memo.has(key)) this.memo.set(key, fn())
+    return this.memo.get(key) as T
+  }
+
+  private resize(n: number, cols: number, rows: number) {
+    if (this.L.length === n && this.fb.cols === cols) return
+    this.fb = makeFrame(cols, rows)
+    this.L = new Float32Array(n)
+    this.mag = new Float32Array(n)
+    this.gx = new Float32Array(n)
+    this.gy = new Float32Array(n)
+  }
+
+  frame(src: SourceImage, s: Settings, g: Glyphs): FrameBuffer {
     const { cols, rows, grid, keep } = src
-    if (this.fb.cols !== cols || this.fb.rows !== rows) this.fb = makeFrame(cols, rows)
-    const fb = this.fb
-    const n = glyphs.length
-    for (let i = 0; i < cols * rows; i++) {
-      const r = grid[i * 3]
-      const g = grid[i * 3 + 1]
-      const b = grid[i * 3 + 2]
-      let l = lum(r, g, b)
-      if (s.chars.invert) l = 1 - l
-      l *= cutoff(l, s.bg.cutoff, s.bg.soft) * keep[i]
-      fb.glyph[i] = rampIndex(l, n)
-      fb.level[i] = l
+    const n = cols * rows
+    this.resize(n, cols, rows)
+    const { fb, L, mag, gx, gy } = this
+    const nr = g.ramp.length
+    const c = s.chars
+    const inv = c.invert
+
+    for (let i = 0; i < n; i++) {
+      const l = lum(grid[i * 3], grid[i * 3 + 1], grid[i * 3 + 2])
+      L[i] = inv ? 1 - l : l
+    }
+    const useEdge = c.mode === 'ramp' && c.edge > 0
+    if (useEdge) sobel(L, cols, rows, mag, gx, gy)
+
+    // dither is a fixed offset from the base image, so it never flickers
+    const dither =
+      c.dither === 'none'
+        ? null
+        : this.cached(src, `d${nr}${inv}${s.bg.cutoff}${s.bg.soft}${c.dither}`, () => {
+            const base = new Float32Array(n)
+            for (let i = 0; i < n; i++) base[i] = L[i] * cutoff(L[i], s.bg.cutoff, s.bg.soft) * keep[i]
+            const q = ditherLevels(base, cols, rows, nr, c.dither as 'fs' | 'atkinson')
+            return base.map((b, i) => (b > 0 ? q[i] - b : 0))
+          })
+
+    const col = s.color
+    const pal = col.mode === 'palette' ? this.cached(src, `p${col.paletteN}`, () => kmeans(grid, col.paletteN)) : null
+    const lut = col.mode === 'gradient' ? this.cached(src, `g${col.gradient}`, () => gradientLut(GRADIENTS[col.gradient])) : null
+    const mono = col.mode === 'mono' ? parseHex(col.mono) : null
+
+    for (let i = 0; i < n; i++) {
+      let b = L[i] * cutoff(L[i], s.bg.cutoff, s.bg.soft) * keep[i]
+      if (dither) b += dither[i]
+      b = b < 0 ? 0 : b > 1 ? 1 : b
+      let gi = g.ramp[rampIndex(b, nr)]
+      let level = b
+      if (useEdge && b > 0.02 && mag[i] > c.edgeThreshold) {
+        gi = g.edge[edgeDir(gx[i], gy[i])]
+        level = Math.max(b, c.edge)
+      }
+      fb.glyph[i] = gi
+      fb.level[i] = level
+
+      let r = grid[i * 3]
+      let gr = grid[i * 3 + 1]
+      let bl = grid[i * 3 + 2]
+      let a = 1
+      if (pal) {
+        const k = nearest(pal, col.paletteN, r, gr, bl) * 3
+        ;[r, gr, bl] = [pal[k], pal[k + 1], pal[k + 2]]
+      } else if (lut) {
+        const k = Math.round(level * 255) * 3
+        ;[r, gr, bl] = [lut[k] / 255, lut[k + 1] / 255, lut[k + 2] / 255]
+      } else if (mono) {
+        ;[r, gr, bl] = mono
+        a = 0.25 + 0.75 * level
+      } else if (col.mode === 'hybrid') {
+        const m = Math.max(r, gr, bl, 1e-3)
+        ;[r, gr, bl] = [r / m, gr / m, bl / m]
+        a = 0.3 + 0.7 * level
+      }
       fb.rgb[i * 3] = r * 255
-      fb.rgb[i * 3 + 1] = g * 255
-      fb.rgb[i * 3 + 2] = b * 255
+      fb.rgb[i * 3 + 1] = gr * 255
+      fb.rgb[i * 3 + 2] = bl * 255
+      fb.alpha[i] = a
     }
     return fb
   }

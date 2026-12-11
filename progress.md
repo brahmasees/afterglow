@@ -1,6 +1,6 @@
 # Progress
 
-Current step: 3
+Current step: 4
 
 ## Step 0
 - [x] 0.1 repo and scaffold
@@ -27,3 +27,17 @@ Current step: 3
 - [x] 2.4 compositor and viewer
 - [x] 2.5 save and load json
 - [x] 2.6 docs
+
+## Step 3
+- [x] 3.1 coverage sort
+- [x] 3.2 buckets (function and tests; used by shimmer in step 4)
+- [x] 3.3 edges
+- [x] 3.4 dither
+- [x] 3.5 invert and light canvas
+- [x] 3.6 background key
+- [x] 3.7 gradient
+- [x] 3.8 palette
+- [x] 3.9 mono and hybrid
+- [x] 3.10 clahe
+- [x] 3.11 canvas color and tint
+- [x] 3.12 docs

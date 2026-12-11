@@ -7,7 +7,6 @@ export type Settings = {
     mode: 'ramp' | 'braille' | 'shape'
     ramp: string // key of RAMPS
     custom: string
-    sort: boolean // sort ramp by ink coverage
     bucket: number // chars per density bucket, 1 = off
     edge: number // 0 = off
     edgeThreshold: number
@@ -54,7 +53,6 @@ export const defaults = (): Settings => ({
     mode: 'ramp',
     ramp: 'reference',
     custom: '',
-    sort: false,
     bucket: 1,
     edge: 0,
     edgeThreshold: 0.35,

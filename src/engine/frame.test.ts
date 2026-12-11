@@ -1,0 +1,41 @@
+import { expect, test } from 'vitest'
+import { glyphTable } from '../chars/glyphs'
+import { defaults } from '../settings'
+import { Engine } from './frame'
+import type { SourceImage } from './types'
+
+// 2x1 grid: one white cell, one black cell
+const src = (): SourceImage => ({
+  cols: 2, rows: 1, hw: 8, hh: 4,
+  grid: new Float32Array([1, 1, 1, 0, 0, 0]), hi: new Float32Array(0),
+  keep: new Float32Array([1, 1]), border: [0, 0, 0],
+})
+const s = () => ({ ...defaults(), chars: { ...defaults().chars, ramp: 'classic' } })
+
+test('bright is dense, dark is blank', () => {
+  const g = glyphTable(s())
+  const fb = new Engine().frame(src(), s(), g)
+  expect(g.list[fb.glyph[0]]).toBe('@')
+  expect(g.list[fb.glyph[1]]).toBe(' ')
+})
+test('invert flips them', () => {
+  const o = s()
+  o.chars.invert = true
+  const g = glyphTable(o)
+  const fb = new Engine().frame(src(), o, g)
+  expect(g.list[fb.glyph[0]]).toBe(' ')
+  expect(g.list[fb.glyph[1]]).toBe('@')
+})
+test('background key blanks a cell', () => {
+  const a = src()
+  a.keep[0] = 0
+  const g = glyphTable(s())
+  expect(g.list[new Engine().frame(a, s(), g).glyph[0]]).toBe(' ')
+})
+test('gradient color follows brightness', () => {
+  const o = s()
+  o.color.mode = 'gradient'
+  o.color.gradient = 'fire'
+  const fb = new Engine().frame(src(), o, glyphTable(o))
+  expect(fb.rgb[0]).toBeGreaterThan(200) // white end of fire is bright
+})

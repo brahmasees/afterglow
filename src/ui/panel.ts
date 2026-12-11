@@ -1,5 +1,6 @@
 import { type FolderApi, Pane } from 'tweakpane'
 import { RAMPS } from '../chars/ramps'
+import { GRADIENTS } from '../color/gradient'
 import type { Settings } from '../settings'
 import { loadJson, reset, saveJson } from './persistence'
 
@@ -26,18 +27,30 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   const chars = folder('characters')
   chars.addBinding(s.chars, 'ramp', { options: opts(Object.keys(RAMPS)) })
   chars.addBinding(s.chars, 'custom')
+  num(chars, s.chars, 'edge', 0, 1)
+  num(chars, s.chars, 'edgeThreshold', 0, 1)
+  chars.addBinding(s.chars, 'dither', { options: opts(['none', 'fs', 'atkinson']) })
   chars.addBinding(s.chars, 'invert')
 
   const color = folder('color')
+  color.addBinding(s.color, 'mode', { options: opts(['sampled', 'palette', 'gradient', 'mono', 'hybrid']) })
+  num(color, s.color, 'paletteN', 2, 16, 1)
+  color.addBinding(s.color, 'gradient', { options: opts(Object.keys(GRADIENTS)) })
+  color.addBinding(s.color, 'mono')
   num(color, s.tone, 'brightness', -0.5, 0.5)
   num(color, s.tone, 'contrast', 0.3, 2.5)
   num(color, s.tone, 'gamma', 0.3, 3)
   num(color, s.tone, 'saturation', 0, 2.5)
+  num(color, s.tone, 'clahe', 0, 1)
 
   const bg = folder('background')
   num(bg, s.bg, 'cutoff', 0, 1)
   num(bg, s.bg, 'soft', 0, 0.4)
+  bg.addBinding(s.bg, 'key')
+  num(bg, s.bg, 'keyTol', 0.02, 0.8)
   bg.addBinding(s.bg, 'color')
+  bg.addBinding(s.bg, 'tint')
+  bg.addBinding(s.bg, 'light')
 
   const file = folder('settings')
   const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' })

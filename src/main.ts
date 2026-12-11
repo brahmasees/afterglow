@@ -1,5 +1,6 @@
 import './ui/theme.css'
-import { glyphTable } from './chars/glyphs'
+import { type Glyphs, glyphTable } from './chars/glyphs'
+import { canvasColor } from './image/background'
 import { Engine } from './engine/frame'
 import { loadFile, loadUrl } from './image/load'
 import { type Raw, buildSource, makeRaw } from './image/source'
@@ -19,11 +20,13 @@ const ascii = document.createElement('canvas')
 let cover: ImageBitmap | null = null
 let raw: Raw | null = null
 let src: ReturnType<typeof buildSource> | null = null
+let glyphs: Glyphs = glyphTable(s)
 let dirty = true
 
 function refresh() {
   if (cover && (!raw || raw.cols !== s.cols || raw.rows !== rowsNow())) raw = makeRaw(cover, s.cols, s.charAspect)
   if (raw) src = buildSource(raw, s)
+  glyphs = glyphTable(s)
   dirty = true
 }
 const rowsNow = () => Math.max(1, Math.round(s.cols * (cover!.height / cover!.width) * s.charAspect))
@@ -32,11 +35,10 @@ function frame() {
   requestAnimationFrame(frame)
   if (!dirty || !src || !cover) return
   dirty = false
-  const glyphs = glyphTable(s.chars)
   const w = 1200
   ascii.width = w
   ascii.height = Math.round((w / src.cols / s.charAspect) * src.rows)
-  draw(ascii, engine.frame(src, s, glyphs), glyphs, s)
+  draw(ascii, engine.frame(src, s, glyphs), glyphs, s, canvasColor(s.bg, src.border))
   viewer.draw(ascii, cover)
 }
 requestAnimationFrame(frame)
@@ -80,3 +82,6 @@ addEventListener('keydown', (e) => {
   if (e.key === '3') setMode('wipe')
   if (e.key === 's') $('panel').classList.toggle('off')
 })
+
+// dev only: lets scripts and the console drive settings
+if (import.meta.env.DEV) Object.assign(window, { __s: s, __refresh: refresh, __panel: panel })
