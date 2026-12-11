@@ -3,6 +3,7 @@ import { type Glyphs, glyphTable } from './chars/glyphs'
 import { canvasColor } from './image/background'
 import { Engine } from './engine/frame'
 import { loadFile, loadUrl } from './image/load'
+import { maskForGrid, segmentCover } from './image/segment'
 import { type Raw, buildSource, makeRaw } from './image/source'
 import { Renderer } from './render/canvas2d'
 import { defaults } from './settings'
@@ -25,19 +26,38 @@ const ascii = document.createElement('canvas')
 const renderer = new Renderer()
 let cover: ImageBitmap | null = null
 let raw: Raw | null = null
+let subject: HTMLCanvasElement | null = null // subject mask, made on demand
+let segBusy = false
 let src: ReturnType<typeof buildSource> | null = null
 let glyphs: Glyphs = glyphTable(s)
 let dirty = true
 let t = 0
-const stats = { fps: 60, engineMs: 0, drawMs: 0 }
+const stats = { fps: 60, engineMs: 0, drawMs: 0, cutout: 'off' }
 let playing = true
 let last = performance.now()
 
 function refresh() {
   if (cover && (!raw || raw.cols !== s.cols || raw.rows !== rowsNow())) raw = makeRaw(cover, s.cols, s.charAspect)
-  if (raw) src = buildSource(raw, s)
+  if (raw) src = buildSource(raw, s, subject ? maskForGrid(subject, raw.cols, raw.rows) : undefined)
+  if (s.bg.cutout) void ensureSubject()
   glyphs = glyphTable(s)
   dirty = true
+}
+async function ensureSubject() {
+  if (!cover || subject || segBusy) return
+  const mine = cover
+  segBusy = true
+  stats.cutout = 'loading model (first run downloads about 45 MB)'
+  try {
+    const m = await segmentCover(mine)
+    if (cover === mine) subject = m
+    stats.cutout = 'ready'
+  } catch (e) {
+    stats.cutout = `failed: ${(e as Error).message}`
+    s.bg.cutout = false
+  }
+  segBusy = false
+  panel.refresh()
 }
 const rowsNow = () => Math.max(1, Math.round(s.cols * (cover!.height / cover!.width) * s.charAspect))
 
@@ -64,6 +84,7 @@ requestAnimationFrame(frame)
 async function show(load: Promise<ImageBitmap>) {
   cover = await load
   raw = null
+  subject = null
   $('empty').hidden = true
   $('view').hidden = false
   refresh()

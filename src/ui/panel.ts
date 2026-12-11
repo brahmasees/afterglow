@@ -9,7 +9,7 @@ import { PRESETS, applyPreset, randomize } from './presets'
 const opts = (a: string[]) => Object.fromEntries(a.map((x) => [x, x]))
 
 // one folder open at a time; onChange fires after any edit
-export function createPanel(container: HTMLElement, s: Settings, onChange: () => void, stats: { fps: number }, ex: ExportState, on: { export: () => void; cancel: () => void }) {
+export function createPanel(container: HTMLElement, s: Settings, onChange: () => void, stats: { fps: number; cutout: string }, ex: ExportState, on: { export: () => void; cancel: () => void }) {
   const refreshAll = () => (pane.refresh(), onChange())
   const pane = new Pane({ container })
   const folders: FolderApi[] = []
@@ -57,6 +57,8 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   num(bg, s.bg, 'soft', 0, 0.4)
   bg.addBinding(s.bg, 'key')
   num(bg, s.bg, 'keyTol', 0.02, 0.8)
+  bg.addBinding(s.bg, 'cutout', { label: 'cut out subject' })
+  bg.addBinding(stats, 'cutout', { readonly: true, label: 'cutout status', interval: 300 })
   bg.addBinding(s.bg, 'color')
   bg.addBinding(s.bg, 'tint')
   bg.addBinding(s.bg, 'light')
