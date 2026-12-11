@@ -1,6 +1,6 @@
 # Progress
 
-Current step: 7
+Current step: 8
 
 ## Step 0
 - [x] 0.1 repo and scaffold
@@ -80,3 +80,10 @@ Both pass on Canvas2D, so step 7.4 (WebGL) is skipped.
 - [x] 6.7 docs
 
 Checked: mp4 is H.264, 60 frames for a 2 s loop. The PSNR from the last frame to the first (23.0 dB) is in the range of normal neighbor frames (22 to 24 dB).
+
+## Step 7
+- [x] 7.1 braille
+- [x] 7.2 shape matching
+- [x] 7.3 subject cutout (RMBG-1.4 in a worker; checked in Chrome, model ready in about 14 s)
+- [x] 7.4 skipped, the step 5.4 gate passed
+- [x] 7.5 docs
