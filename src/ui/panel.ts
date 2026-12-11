@@ -71,6 +71,8 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   num(motion, s.motion, 'shimmer', 0, 1)
   num(motion, s.motion, 'smooth', 0, 0.97)
   num(motion, s.motion, 'hyst', 0, 0.5)
+  num(motion, s.motion, 'hue', 0, 40, 1, 'hue drift')
+  num(motion, s.motion, 'sparkle', 0, 1)
 
   const file = folder('settings')
   const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' })

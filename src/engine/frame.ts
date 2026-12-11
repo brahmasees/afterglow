@@ -4,11 +4,12 @@ import { bucketOf, makeBuckets } from '../chars/buckets'
 import { ditherLevels } from '../chars/dither'
 import { sobel, edgeDir } from '../chars/edges'
 import type { Glyphs } from '../chars/glyphs'
+import { rotateHue } from '../color/hsl'
 import { GRADIENTS, gradientLut, parseHex } from '../color/gradient'
 import { kmeans, nearest } from '../color/palette'
 import { flowField } from '../motion/flow'
 import { makeNoise } from '../motion/loop'
-import { pickInBucket, shimmerField } from '../motion/shimmer'
+import { hueField, pickInBucket, shimmerField, sparkleField } from '../motion/shimmer'
 import { ease, easeK, hysteresis } from '../motion/smoothing'
 import { sweepOffset } from '../motion/sweep'
 import { sampleWarped, swayFields } from '../motion/warp'
@@ -26,6 +27,8 @@ export class Engine {
   private dy = new Float32Array(0)
   private px = new Float32Array(0)
   private shim = new Float32Array(0)
+  private hue = new Float32Array(0)
+  private spark = new Float32Array(0)
   private cur = new Float32Array(0) // smoothed brightness, per cell
   private idx = new Int16Array(0) // last ramp position, for hysteresis
   private primed = false
@@ -52,6 +55,8 @@ export class Engine {
     this.dy = new Float32Array(n)
     this.px = new Float32Array(n * 3)
     this.shim = new Float32Array(n)
+    this.hue = new Float32Array(n)
+    this.spark = new Float32Array(n)
     this.cur = new Float32Array(n)
     this.idx = new Int16Array(n)
     this.primed = false
@@ -80,6 +85,10 @@ export class Engine {
     if (shim) shimmerField(shim, cols, rows, theta, this.n4)
     const bk = shim ? this.cached(src, `b${nr}${c.bucket}`, () => ({ r: makeBuckets(nr, c.bucket), of: bucketOf(nr, c.bucket) })) : null
     const k = easeK(m.smooth, dt)
+    const hue = m.hue > 0 ? this.hue : null
+    if (hue) hueField(hue, cols, rows, theta, this.n4, m.hue)
+    const spark = m.sparkle > 0 ? this.spark : null
+    if (spark) sparkleField(spark, cols, rows, theta, this.n4)
     const flow = m.flow.amp > 0 ? this.flow : null
     if (flow) flowField(flow, cols, rows, theta, m.flow, this.n4)
     const inv = c.invert
@@ -159,7 +168,9 @@ export class Engine {
       fb.rgb[i * 3] = r * 255
       fb.rgb[i * 3 + 1] = gr * 255
       fb.rgb[i * 3 + 2] = bl * 255
-      fb.alpha[i] = a
+      if (hue) rotateHue(fb.rgb, i * 3, hue[i])
+      // sparkle only dims, and only bright cells, so the loop stays smooth
+      fb.alpha[i] = spark ? a * (1 - m.sparkle * (0.5 - 0.5 * spark[i]) * level) : a
     }
     this.primed = true
     return fb

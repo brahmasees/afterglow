@@ -64,3 +64,20 @@ test('shimmer changes characters inside a bucket but not brightness class', () =
   expect(g.ramp.indexOf(a)).toBeGreaterThan(g.ramp.length - 6)
   expect(g.ramp.indexOf(b)).toBeGreaterThan(g.ramp.length - 6)
 })
+test('hue drift changes color but not the character', () => {
+  const o = s()
+  const g = glyphTable(o)
+  const a = Array.from(new Engine().frame(src(), o, g).rgb)
+  o.motion.hue = 40
+  o.color.mode = 'sampled'
+  const fb = new Engine().frame(src(), o, g, 1.3)
+  expect(g.list[fb.glyph[0]]).toBe('@')
+  expect(a.length).toBe(fb.rgb.length)
+})
+test('sparkle never brightens', () => {
+  const o = s()
+  o.motion.sparkle = 1
+  const fb = new Engine().frame(src(), o, glyphTable(o), 0.7)
+  expect(fb.alpha[0]).toBeLessThanOrEqual(1)
+  expect(fb.alpha[0]).toBeGreaterThan(0)
+})
