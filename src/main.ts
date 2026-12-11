@@ -6,6 +6,7 @@ import { loadFile, loadUrl } from './image/load'
 import { type Raw, buildSource, makeRaw } from './image/source'
 import { draw } from './render/canvas2d'
 import { defaults } from './settings'
+import { thetaOf } from './motion/loop'
 import { loadJson } from './ui/persistence'
 import { createPanel } from './ui/panel'
 import { initSearch } from './ui/search'
@@ -22,6 +23,9 @@ let raw: Raw | null = null
 let src: ReturnType<typeof buildSource> | null = null
 let glyphs: Glyphs = glyphTable(s)
 let dirty = true
+let t = 0
+let playing = true
+let last = performance.now()
 
 function refresh() {
   if (cover && (!raw || raw.cols !== s.cols || raw.rows !== rowsNow())) raw = makeRaw(cover, s.cols, s.charAspect)
@@ -31,14 +35,16 @@ function refresh() {
 }
 const rowsNow = () => Math.max(1, Math.round(s.cols * (cover!.height / cover!.width) * s.charAspect))
 
-function frame() {
+function frame(now: number) {
   requestAnimationFrame(frame)
-  if (!dirty || !src || !cover) return
+  if (playing) t += (now - last) / 1000
+  last = now
+  if (!src || !cover || (!playing && !dirty)) return
   dirty = false
   const w = 1200
   ascii.width = w
   ascii.height = Math.round((w / src.cols / s.charAspect) * src.rows)
-  draw(ascii, engine.frame(src, s, glyphs), glyphs, s, canvasColor(s.bg, src.border))
+  draw(ascii, engine.frame(src, s, glyphs, thetaOf(t, s.motion.loopSec)), glyphs, s, canvasColor(s.bg, src.border))
   viewer.draw(ascii, cover)
 }
 requestAnimationFrame(frame)

@@ -6,6 +6,8 @@ import { sobel, edgeDir } from '../chars/edges'
 import type { Glyphs } from '../chars/glyphs'
 import { GRADIENTS, gradientLut, parseHex } from '../color/gradient'
 import { kmeans, nearest } from '../color/palette'
+import { flowField } from '../motion/flow'
+import { makeNoise } from '../motion/loop'
 import type { Settings } from '../settings'
 import { type FrameBuffer, type SourceImage, makeFrame } from './types'
 
@@ -15,6 +17,8 @@ export class Engine {
   private mag = new Float32Array(0)
   private gx = new Float32Array(0)
   private gy = new Float32Array(0)
+  private flow = new Float32Array(0)
+  private n4 = makeNoise()
   private memo = new Map<string, unknown>()
   private memoSrc: SourceImage | null = null
 
@@ -32,15 +36,19 @@ export class Engine {
     this.mag = new Float32Array(n)
     this.gx = new Float32Array(n)
     this.gy = new Float32Array(n)
+    this.flow = new Float32Array(n)
   }
 
-  frame(src: SourceImage, s: Settings, g: Glyphs): FrameBuffer {
+  frame(src: SourceImage, s: Settings, g: Glyphs, theta = 0): FrameBuffer {
     const { cols, rows, grid, keep } = src
     const n = cols * rows
     this.resize(n, cols, rows)
     const { fb, L, mag, gx, gy } = this
     const nr = g.ramp.length
     const c = s.chars
+    const m = s.motion
+    const flow = m.flow.amp > 0 ? this.flow : null
+    if (flow) flowField(flow, cols, rows, theta, m.flow, this.n4)
     const inv = c.invert
 
     for (let i = 0; i < n; i++) {
@@ -67,7 +75,8 @@ export class Engine {
     const mono = col.mode === 'mono' ? parseHex(col.mono) : null
 
     for (let i = 0; i < n; i++) {
-      let b = L[i] * cutoff(L[i], s.bg.cutoff, s.bg.soft) * keep[i]
+      const l = flow ? L[i] + flow[i] : L[i]
+      let b = l * cutoff(l, s.bg.cutoff, s.bg.soft) * keep[i]
       if (dither) b += dither[i]
       b = b < 0 ? 0 : b > 1 ? 1 : b
       let gi = g.ramp[rampIndex(b, nr)]
