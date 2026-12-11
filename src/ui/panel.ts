@@ -83,6 +83,7 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   num(glow, s.glow, 'radius', 0, 30, 0.5)
   num(glow, s.glow, 'strength', 0, 2)
   num(glow, s.glow, 'threshold', 0, 1)
+  num(glow, s.glow, 'pulse', 0, 1)
 
   const file = folder('settings')
   const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' })

@@ -47,3 +47,6 @@ export class Glow {
     o.restore()
   }
 }
+
+// Breathing: one full cycle per loop, so the loop stays seamless.
+export const glowStrength = (p: Settings['glow'], theta: number) => Math.max(0, p.strength * (1 + p.pulse * Math.sin(theta)))

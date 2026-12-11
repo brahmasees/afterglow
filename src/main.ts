@@ -44,9 +44,10 @@ function frame(now: number) {
   last = now
   if (!src || !cover || (!playing && !dirty)) return
   dirty = false
-  renderer.draw(ascii, engine.frame(src, s, glyphs, thetaOf(t, s.motion.loopSec), dt || 1 / 60), glyphs, s, canvasColor(s.bg, src.border), 1200)
+  const theta = thetaOf(t, s.motion.loopSec)
+  renderer.draw(ascii, engine.frame(src, s, glyphs, theta, dt || 1 / 60), glyphs, s, canvasColor(s.bg, src.border), 1200, theta)
   viewer.draw(ascii, cover)
-  transport.show(thetaOf(t, s.motion.loopSec) / (2 * Math.PI))
+  transport.show(theta / (2 * Math.PI))
 }
 requestAnimationFrame(frame)
 
