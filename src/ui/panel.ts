@@ -3,6 +3,7 @@ import { RAMPS } from '../chars/ramps'
 import { GRADIENTS } from '../color/gradient'
 import type { Settings } from '../settings'
 import { loadJson, reset, saveJson } from './persistence'
+import { PRESETS, applyPreset, randomize } from './presets'
 
 const opts = (a: string[]) => Object.fromEntries(a.map((x) => [x, x]))
 
@@ -19,6 +20,10 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   }
   const num = <T extends object>(f: FolderApi, o: T, k: keyof T & string, min: number, max: number, step = 0.01, label: string = k) =>
     f.addBinding(o, k, { min, max, step, label })
+
+  const top = { preset: 'underwater' }
+  pane.addBinding(top, 'preset', { options: opts(Object.keys(PRESETS)) }).on('change', (e) => (applyPreset(s, e.value), refreshAll()))
+  pane.addButton({ title: 'randomize' }).on('click', () => (randomize(s), refreshAll()))
 
   const grid = folder('grid', true)
   num(grid, s, 'cols', 60, 300, 1)
