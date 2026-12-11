@@ -1,6 +1,6 @@
 # Progress
 
-Current step: 8 (release prep, waiting for your go on 8.2)
+Current step: done
 
 ## Step 0
 - [x] 0.1 repo and scaffold
@@ -90,5 +90,5 @@ Checked: mp4 is H.264, 60 frames for a 2 s loop. The PSNR from the last frame to
 
 ## Step 8
 - [x] 8.1 readme with renders made by the app
-- [ ] 8.2 pages workflow and public repo, waiting for your go
+- [x] 8.2 pages workflow, MIT license, repo is public
 - [x] 8.3 code map and a check of the docs text (no sentence over 25 words, no dashes)
