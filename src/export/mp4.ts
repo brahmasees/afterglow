@@ -42,5 +42,5 @@ export async function exportMp4(
     },
   })
   await output.finalize()
-  download(new Blob([output.target.buffer!], { type: 'video/mp4' }), `ascii-${o.size}.mp4`)
+  download(new Blob([output.target.buffer!], { type: 'video/mp4' }), `afterglow-${o.size}.mp4`)
 }

@@ -28,5 +28,5 @@ export async function exportGif(
     },
   })
   gif.finish()
-  download(new Blob([gif.bytes() as BlobPart], { type: 'image/gif' }), `ascii-${o.size}.gif`)
+  download(new Blob([gif.bytes() as BlobPart], { type: 'image/gif' }), `afterglow-${o.size}.gif`)
 }
