@@ -7,6 +7,9 @@ import { type Raw, buildSource, makeRaw } from './image/source'
 import { Renderer } from './render/canvas2d'
 import { defaults } from './settings'
 import { thetaOf } from './motion/loop'
+import { type ExportView } from './export/frames'
+import { runExport } from './export/run'
+import { exportDefaults } from './export/state'
 import { loadJson } from './ui/persistence'
 import { createPanel } from './ui/panel'
 import { initTransport } from './ui/transport'
@@ -74,7 +77,22 @@ const transport = initTransport($<HTMLButtonElement>('play'), $<HTMLInputElement
     dirty = true
   },
 })
-const panel = createPanel($('panel'), s, refresh, stats)
+const ex = exportDefaults()
+let job: AbortController | null = null
+const panel = createPanel($('panel'), s, refresh, stats, ex, {
+  async export() {
+    if (!src || !cover) return void (ex.status = 'load a cover first')
+    if (job) return
+    job = new AbortController()
+    const view: ExportView =
+      ex.view === 'wipe sweep' ? { mode: 'wipe', wipe: 0, sweep: true }
+      : { mode: ex.view === 'current' ? viewer.mode : ex.view, wipe: viewer.wipe, sweep: false }
+    await runExport({ src, s, glyphs, cover }, thetaOf(t, s.motion.loopSec), ex, view, (x) => (ex.status = x), job.signal)
+    job = null
+  },
+  cancel: () => job?.abort(),
+})
+$('export').onclick = () => panel.open('export')
 initSearch($<HTMLFormElement>('search'), $('results'), (a) => show(loadUrl(a.art)))
 $<HTMLInputElement>('file').onchange = (e) => {
   const f = (e.target as HTMLInputElement).files?.[0]
@@ -107,4 +125,4 @@ addEventListener('keydown', (e) => {
 })
 
 // dev only: lets scripts and the console drive settings
-if (import.meta.env.DEV) Object.assign(window, { __s: s, __refresh: refresh, __panel: panel, __stats: stats })
+if (import.meta.env.DEV) Object.assign(window, { __s: s, __refresh: refresh, __panel: panel, __stats: stats, __ex: ex })

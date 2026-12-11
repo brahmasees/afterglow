@@ -3,12 +3,13 @@ import { RAMPS } from '../chars/ramps'
 import { GRADIENTS } from '../color/gradient'
 import type { Settings } from '../settings'
 import { loadJson, reset, saveJson } from './persistence'
+import type { ExportState } from '../export/state'
 import { PRESETS, applyPreset, randomize } from './presets'
 
 const opts = (a: string[]) => Object.fromEntries(a.map((x) => [x, x]))
 
 // one folder open at a time; onChange fires after any edit
-export function createPanel(container: HTMLElement, s: Settings, onChange: () => void, stats: { fps: number }) {
+export function createPanel(container: HTMLElement, s: Settings, onChange: () => void, stats: { fps: number }, ex: ExportState, on: { export: () => void; cancel: () => void }) {
   const refreshAll = () => (pane.refresh(), onChange())
   const pane = new Pane({ container })
   const folders: FolderApi[] = []
@@ -85,6 +86,15 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   num(glow, s.glow, 'threshold', 0, 1)
   num(glow, s.glow, 'pulse', 0, 1)
 
+  const exp = folder('export')
+  exp.addBinding(ex, 'format', { options: opts(['png', 'gif', 'mp4']) })
+  exp.addBinding(ex, 'size', { options: { 360: 360, 540: 540, 720: 720, 1080: 1080, 2048: 2048, 3000: 3000 } })
+  num(exp, ex, 'fps', 10, 60, 1)
+  exp.addBinding(ex, 'view', { options: opts(['current', 'full', 'side', 'wipe sweep']) })
+  exp.addButton({ title: 'export' }).on('click', on.export)
+  exp.addButton({ title: 'cancel' }).on('click', on.cancel)
+  exp.addBinding(ex, 'status', { readonly: true, interval: 200 })
+
   const file = folder('settings')
   const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' })
   pick.onchange = async () => pick.files?.[0] && (await loadJson(pick.files[0], s), refreshAll())
@@ -95,5 +105,5 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   pane.addBinding(stats, 'fps', { readonly: true, view: 'graph', min: 0, max: 90, interval: 250 })
 
   pane.on('change', onChange)
-  return { pane, open: (i: number) => (folders[i].expanded = true), refresh: refreshAll }
+  return { pane, open: (title: string) => folders.forEach((f) => (f.expanded = f.title === title)), refresh: refreshAll }
 }
