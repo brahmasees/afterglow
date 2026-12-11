@@ -84,7 +84,7 @@ Checked: mp4 is H.264, 60 frames for a 2 s loop. The PSNR from the last frame to
 ## Step 7
 - [x] 7.1 braille
 - [x] 7.2 shape matching
-- [x] 7.3 subject cutout (RMBG-1.4 in a worker; checked in Chrome, model ready in about 14 s)
+- [x] 7.3 subject cutout (in a worker; first used RMBG-1.4, switched to the Apache-2.0 IS-Net so there is no license limit)
 - [x] 7.4 skipped, the step 5.4 gate passed
 - [x] 7.5 docs
 

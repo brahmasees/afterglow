@@ -32,6 +32,5 @@ A small AI model finds the main subject of the cover.
 It runs in your browser and does not send the cover anywhere.
 The first use downloads about 45 MB from the Hugging Face hub.
 The browser keeps the model for later.
-The model is RMBG-1.4.
-Its license allows non-commercial use only.
+The model is IS-Net general use, with an Apache-2.0 license.
 You can change the model name in src/image/segment.worker.ts.

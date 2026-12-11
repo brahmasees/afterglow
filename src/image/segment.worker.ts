@@ -1,8 +1,8 @@
 // Runs in a worker so the page stays smooth. The model downloads on first use only.
 import { AutoModel, AutoProcessor, RawImage } from '@huggingface/transformers'
 
-// Note: RMBG-1.4 is free for non-commercial use only. Swap this id for another model if you need more.
-const MODEL = 'briaai/RMBG-1.4'
+// IS-Net general use (Apache-2.0). Any model with the same input and output shape can replace it.
+const MODEL = 'Ko033/isnet-general-use-onnx'
 let loaded: Promise<
   [
     Awaited<ReturnType<typeof AutoModel.from_pretrained>>,
@@ -34,7 +34,8 @@ self.onmessage = async (e: MessageEvent<Blob>) => {
     const [model, processor] = await load()
     const image = await RawImage.fromBlob(e.data)
     const { pixel_values } = await processor(image)
-    const { output } = await model({ input: pixel_values })
+    const out = await model({ input_image: pixel_values })
+    const output = Object.values(out)[0] as typeof pixel_values
     const mask = await RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(
       image.width,
       image.height,
