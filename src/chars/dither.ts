@@ -1,5 +1,11 @@
 // Error diffusion to n levels. Returns the quantized 0..1 values.
-export function ditherLevels(b: Float32Array, w: number, h: number, n: number, kind: 'fs' | 'atkinson') {
+export function ditherLevels(
+  b: Float32Array,
+  w: number,
+  h: number,
+  n: number,
+  kind: 'fs' | 'atkinson',
+) {
   const v = Float32Array.from(b)
   const out = new Float32Array(b.length)
   const add = (x: number, y: number, e: number) => {
@@ -17,7 +23,15 @@ export function ditherLevels(b: Float32Array, w: number, h: number, n: number, k
         add(x, y + 1, (e * 5) / 16)
         add(x + 1, y + 1, e / 16)
       } else {
-        for (const [dx, dy] of [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) add(x + dx, y + dy, e / 8)
+        for (const [dx, dy] of [
+          [1, 0],
+          [2, 0],
+          [-1, 1],
+          [0, 1],
+          [1, 1],
+          [0, 2],
+        ])
+          add(x + dx, y + dy, e / 8)
       }
     }
   return out

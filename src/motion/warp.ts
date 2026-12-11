@@ -3,9 +3,27 @@ import type { Settings } from '../settings'
 import { type N4, field, loopNoise } from './loop'
 
 // Sway offsets in cells (dx, dy) from two noise fields.
-export function swayFields(dx: Float32Array, dy: Float32Array, cols: number, rows: number, theta: number, p: Settings['motion']['sway'], n: N4) {
-  field(dx, cols, rows, (x, y) => p.amp * loopNoise(n, x * p.scale + 50, y * p.scale, theta, p.speed))
-  field(dy, cols, rows, (x, y) => p.amp * loopNoise(n, x * p.scale, y * p.scale + 90, theta, p.speed))
+export function swayFields(
+  dx: Float32Array,
+  dy: Float32Array,
+  cols: number,
+  rows: number,
+  theta: number,
+  p: Settings['motion']['sway'],
+  n: N4,
+) {
+  field(
+    dx,
+    cols,
+    rows,
+    (x, y) => p.amp * loopNoise(n, x * p.scale + 50, y * p.scale, theta, p.speed),
+  )
+  field(
+    dy,
+    cols,
+    rows,
+    (x, y) => p.amp * loopNoise(n, x * p.scale, y * p.scale + 90, theta, p.speed),
+  )
 }
 
 export const at = (hi: Float32Array, w: number, h: number, x: number, y: number, c: number) => {
@@ -24,7 +42,16 @@ export const at = (hi: Float32Array, w: number, h: number, x: number, y: number,
 
 // Read the hi-res copy at each cell center shifted by (dx, dy) cells.
 // Four bilinear taps per cell: with zero shift this is exactly the block average.
-export function sampleWarped(out: Float32Array, hi: Float32Array, hw: number, hh: number, cols: number, rows: number, dx: Float32Array, dy: Float32Array) {
+export function sampleWarped(
+  out: Float32Array,
+  hi: Float32Array,
+  hw: number,
+  hh: number,
+  cols: number,
+  rows: number,
+  dx: Float32Array,
+  dy: Float32Array,
+) {
   const q = HI / 4
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < cols; x++) {
@@ -33,6 +60,10 @@ export function sampleWarped(out: Float32Array, hi: Float32Array, hw: number, hh
       const cy = (y + 0.5 + dy[i]) * HI - 0.5
       for (let c = 0; c < 3; c++)
         out[i * 3 + c] =
-          (at(hi, hw, hh, cx - q, cy - q, c) + at(hi, hw, hh, cx + q, cy - q, c) + at(hi, hw, hh, cx - q, cy + q, c) + at(hi, hw, hh, cx + q, cy + q, c)) / 4
+          (at(hi, hw, hh, cx - q, cy - q, c) +
+            at(hi, hw, hh, cx + q, cy - q, c) +
+            at(hi, hw, hh, cx - q, cy + q, c) +
+            at(hi, hw, hh, cx + q, cy + q, c)) /
+          4
     }
 }

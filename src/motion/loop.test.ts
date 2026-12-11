@@ -3,7 +3,10 @@ import { field, loopNoise, makeNoise, thetaOf } from './loop'
 
 test('noise at theta 0 equals noise at 2*pi', () => {
   const n = makeNoise()
-  for (const [x, y] of [[0.3, 1.7], [5.1, 2.2]]) {
+  for (const [x, y] of [
+    [0.3, 1.7],
+    [5.1, 2.2],
+  ]) {
     expect(loopNoise(n, x, y, 0, 1)).toBeCloseTo(loopNoise(n, x, y, 2 * Math.PI, 1), 9)
   }
 })

@@ -21,7 +21,11 @@ export function gradientAt(stops: RGB[], t: number): RGB {
 // 256-entry table, 0..255 per channel, for fast lookup in the frame loop
 export function gradientLut(stops: RGB[]) {
   const lut = new Uint8ClampedArray(256 * 3)
-  for (let i = 0; i < 256; i++) lut.set(gradientAt(stops, i / 255).map((c) => c * 255), i * 3)
+  for (let i = 0; i < 256; i++)
+    lut.set(
+      gradientAt(stops, i / 255).map((c) => c * 255),
+      i * 3,
+    )
   return lut
 }
 

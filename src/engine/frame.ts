@@ -42,7 +42,10 @@ export class Engine {
 
   // values that depend only on the source and a few settings
   private cached<T>(src: SourceImage, key: string, fn: () => T): T {
-    if (src !== this.memoSrc) (this.memo.clear(), (this.memoSrc = src))
+    if (src !== this.memoSrc) {
+      this.memo.clear()
+      this.memoSrc = src
+    }
     if (!this.memo.has(key)) this.memo.set(key, fn())
     return this.memo.get(key) as T
   }
@@ -94,12 +97,29 @@ export class Engine {
     }
     const shim = c.bucket > 1 && m.shimmer > 0 ? this.shim : null
     if (shim) shimmerField(shim, cols, rows, theta, this.n4)
-    const bk = shim ? this.cached(src, `b${nr}${c.bucket}`, () => ({ r: makeBuckets(nr, c.bucket), of: bucketOf(nr, c.bucket) })) : null
+    const bk = shim
+      ? this.cached(src, `b${nr}${c.bucket}`, () => ({
+          r: makeBuckets(nr, c.bucket),
+          of: bucketOf(nr, c.bucket),
+        }))
+      : null
     // shortcut: the shape is matched on the still image, so sway does not change it. Upgrade: match per frame (slower).
     const shape =
       c.mode === 'shape'
         ? this.cached(src, `s${g.ramp.join()}${s.font}${s.charAspect}${c.invert}`, () =>
-            matchShapes(src.hi, src.hw, cols, rows, glyphBitmaps(g.ramp.map((i) => g.list[i]), s.font, s.charAspect), nr, c.invert),
+            matchShapes(
+              src.hi,
+              src.hw,
+              cols,
+              rows,
+              glyphBitmaps(
+                g.ramp.map((i) => g.list[i]),
+                s.font,
+                s.charAspect,
+              ),
+              nr,
+              c.invert,
+            ),
           )
         : null
     const braille = c.mode === 'braille' && g.braille >= 0
@@ -135,8 +155,14 @@ export class Engine {
           })
 
     const col = s.color
-    const pal = col.mode === 'palette' ? this.cached(src, `p${col.paletteN}`, () => kmeans(src.grid, col.paletteN)) : null
-    const lut = col.mode === 'gradient' ? this.cached(src, `g${col.gradient}`, () => gradientLut(GRADIENTS[col.gradient])) : null
+    const pal =
+      col.mode === 'palette'
+        ? this.cached(src, `p${col.paletteN}`, () => kmeans(src.grid, col.paletteN))
+        : null
+    const lut =
+      col.mode === 'gradient'
+        ? this.cached(src, `g${col.gradient}`, () => gradientLut(GRADIENTS[col.gradient]))
+        : null
     const mono = col.mode === 'mono' ? parseHex(col.mono) : null
 
     for (let i = 0; i < n; i++) {
@@ -173,7 +199,11 @@ export class Engine {
         for (let k = 0; k < 8; k++) {
           const x = cx * HI + ((k & 1) + 0.5) * (HI / 2) - 0.5 + (m.sway.amp > 0 ? ox : 0)
           const y = cy * HI + ((k >> 1) + 0.5) * (HI / 4) - 0.5 + (m.sway.amp > 0 ? oy : 0)
-          let sv = lum(at(src.hi, src.hw, src.hh, x, y, 0), at(src.hi, src.hw, src.hh, x, y, 1), at(src.hi, src.hw, src.hh, x, y, 2))
+          let sv = lum(
+            at(src.hi, src.hw, src.hh, x, y, 0),
+            at(src.hi, src.hw, src.hh, x, y, 1),
+            at(src.hi, src.hw, src.hh, x, y, 2),
+          )
           if (inv) sv = 1 - sv
           if (flow) sv += flow[i]
           this.sub[k] = sv * keep[i] * cutoff(sv, s.bg.cutoff, s.bg.soft)

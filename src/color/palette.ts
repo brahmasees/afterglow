@@ -38,7 +38,10 @@ export function nearest(c: Float32Array, k: number, r: number, g: number, b: num
   let bd = Infinity
   for (let j = 0; j < k; j++) {
     const d = (r - c[j * 3]) ** 2 + (g - c[j * 3 + 1]) ** 2 + (b - c[j * 3 + 2]) ** 2
-    if (d < bd) (bd = d), (best = j)
+    if (d < bd) {
+      bd = d
+      best = j
+    }
   }
   return best
 }

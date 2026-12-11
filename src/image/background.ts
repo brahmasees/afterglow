@@ -8,7 +8,11 @@ export const cutoff = (b: number, t: number, w: number) =>
   w <= 0 ? (b >= t ? 1 : 0) : smoothstep(t - w, t + w, b)
 
 // median color of the border cells: the usual cover background
-export function borderColor(grid: Float32Array, cols: number, rows: number): [number, number, number] {
+export function borderColor(
+  grid: Float32Array,
+  cols: number,
+  rows: number,
+): [number, number, number] {
   const idx: number[] = []
   for (let x = 0; x < cols; x++) idx.push(x, (rows - 1) * cols + x)
   for (let y = 1; y < rows - 1; y++) idx.push(y * cols, y * cols + cols - 1)
@@ -32,8 +36,12 @@ export function keyMask(grid: Float32Array, n: number, key: [number, number, num
 export const LIGHT = '#f3f1ec'
 
 // canvas color: picker value, a dark tint of the border color, or the light canvas for invert
-export function canvasColor(bg: { color: string; tint: boolean; light: boolean }, border: [number, number, number]) {
-  if (bg.light) return bg.tint ? `rgb(${border.map((c) => Math.round(255 * (0.88 + 0.12 * c))).join()})` : LIGHT
+export function canvasColor(
+  bg: { color: string; tint: boolean; light: boolean },
+  border: [number, number, number],
+) {
+  if (bg.light)
+    return bg.tint ? `rgb(${border.map((c) => Math.round(255 * (0.88 + 0.12 * c))).join()})` : LIGHT
   if (bg.tint) return `rgb(${border.map((c) => Math.round(255 * 0.18 * c) + 4).join()})`
   return bg.color
 }

@@ -2,7 +2,14 @@ import type { Settings } from '../settings'
 
 // Offset in ramp steps for a band that travels over the image.
 // cycles is an integer so the band is back where it started at the end of the loop.
-export function sweepOffset(x: number, y: number, cols: number, rows: number, theta: number, p: Settings['motion']['sweep']) {
+export function sweepOffset(
+  x: number,
+  y: number,
+  cols: number,
+  rows: number,
+  theta: number,
+  p: Settings['motion']['sweep'],
+) {
   if (p.mode === 'off') return 0
   let d: number
   if (p.mode === 'linear') {

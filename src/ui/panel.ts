@@ -9,7 +9,14 @@ import { PRESETS, applyPreset, randomize } from './presets'
 const opts = (a: string[]) => Object.fromEntries(a.map((x) => [x, x]))
 
 // one folder open at a time; onChange fires after any edit
-export function createPanel(container: HTMLElement, s: Settings, onChange: () => void, stats: { fps: number; cutout: string }, ex: ExportState, on: { export: () => void; cancel: () => void }) {
+export function createPanel(
+  container: HTMLElement,
+  s: Settings,
+  onChange: () => void,
+  stats: { fps: number; cutout: string },
+  ex: ExportState,
+  on: { export: () => void; cancel: () => void },
+) {
   const refreshAll = () => (pane.refresh(), onChange())
   const pane = new Pane({ container })
   const folders: FolderApi[] = []
@@ -19,11 +26,20 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
     folders.push(f)
     return f
   }
-  const num = <T extends object>(f: FolderApi, o: T, k: keyof T & string, min: number, max: number, step = 0.01, label: string = k) =>
-    f.addBinding(o, k, { min, max, step, label })
+  const num = <T extends object>(
+    f: FolderApi,
+    o: T,
+    k: keyof T & string,
+    min: number,
+    max: number,
+    step = 0.01,
+    label: string = k,
+  ) => f.addBinding(o, k, { min, max, step, label })
 
   const top = { preset: 'underwater' }
-  pane.addBinding(top, 'preset', { options: opts(Object.keys(PRESETS)) }).on('change', (e) => (applyPreset(s, e.value), refreshAll()))
+  pane
+    .addBinding(top, 'preset', { options: opts(Object.keys(PRESETS)) })
+    .on('change', (e) => (applyPreset(s, e.value), refreshAll()))
   pane.addButton({ title: 'randomize' }).on('click', () => (randomize(s), refreshAll()))
 
   const grid = folder('grid', true)
@@ -42,7 +58,9 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   chars.addBinding(s.chars, 'invert')
 
   const color = folder('color')
-  color.addBinding(s.color, 'mode', { options: opts(['sampled', 'palette', 'gradient', 'mono', 'hybrid']) })
+  color.addBinding(s.color, 'mode', {
+    options: opts(['sampled', 'palette', 'gradient', 'mono', 'hybrid']),
+  })
   num(color, s.color, 'paletteN', 2, 16, 1)
   color.addBinding(s.color, 'gradient', { options: opts(Object.keys(GRADIENTS)) })
   color.addBinding(s.color, 'mono')
@@ -73,7 +91,10 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   num(motion, s.motion.sway, 'amp', 0, 3, 0.05, 'sway amp')
   num(motion, s.motion.sway, 'scale', 0.01, 0.15, 0.005, 'sway scale')
   num(motion, s.motion.sway, 'speed', 0.1, 2, 0.05, 'sway speed')
-  motion.addBinding(s.motion.sweep, 'mode', { options: opts(['off', 'linear', 'radial']), label: 'sweep' })
+  motion.addBinding(s.motion.sweep, 'mode', {
+    options: opts(['off', 'linear', 'radial']),
+    label: 'sweep',
+  })
   num(motion, s.motion.sweep, 'amp', 0, 6, 0.1, 'sweep amp')
   num(motion, s.motion.sweep, 'angle', 0, 360, 1, 'sweep angle')
   num(motion, s.motion.sweep, 'freq', 0.02, 0.6, 0.01, 'sweep width')
@@ -92,7 +113,9 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
 
   const exp = folder('export')
   exp.addBinding(ex, 'format', { options: opts(['png', 'gif', 'mp4']) })
-  exp.addBinding(ex, 'size', { options: { 360: 360, 540: 540, 720: 720, 1080: 1080, 2048: 2048, 3000: 3000 } })
+  exp.addBinding(ex, 'size', {
+    options: { 360: 360, 540: 540, 720: 720, 1080: 1080, 2048: 2048, 3000: 3000 },
+  })
   num(exp, ex, 'fps', 10, 60, 1)
   exp.addBinding(ex, 'view', { options: opts(['current', 'full', 'side', 'wipe sweep']) })
   exp.addButton({ title: 'export' }).on('click', on.export)
@@ -109,5 +132,9 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   pane.addBinding(stats, 'fps', { readonly: true, view: 'graph', min: 0, max: 90, interval: 250 })
 
   pane.on('change', onChange)
-  return { pane, open: (title: string) => folders.forEach((f) => (f.expanded = f.title === title)), refresh: refreshAll }
+  return {
+    pane,
+    open: (title: string) => folders.forEach((f) => (f.expanded = f.title === title)),
+    refresh: refreshAll,
+  }
 }

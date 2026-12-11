@@ -13,7 +13,7 @@ const mulberry32 = (a: number) => () => {
 export const makeNoise = (seed = 1): N4 => createNoise4D(mulberry32(seed))
 
 // time as an angle on a circle: theta 0 and 2*pi are the same moment
-export const thetaOf = (t: number, loopSec: number) => 2 * Math.PI * (((t / loopSec) % 1 + 1) % 1)
+export const thetaOf = (t: number, loopSec: number) => 2 * Math.PI * ((((t / loopSec) % 1) + 1) % 1)
 
 // Noise that loops: the last two inputs walk a circle of radius r as theta goes 0..2*pi.
 // A bigger r means faster change over one loop.
@@ -23,7 +23,13 @@ export const loopNoise = (n: N4, x: number, y: number, theta: number, r: number)
 // Fill out (cols*rows) from a function sampled on a coarse lattice and interpolated.
 // Motion fields are smooth, so a step of 2 cells loses nothing and costs a quarter.
 let scratch = new Float32Array(0) // reused between calls: no allocation per frame
-export function field(out: Float32Array, cols: number, rows: number, fn: (x: number, y: number) => number, step = 2) {
+export function field(
+  out: Float32Array,
+  cols: number,
+  rows: number,
+  fn: (x: number, y: number) => number,
+  step = 2,
+) {
   const gw = Math.ceil((cols - 1) / step) + 2
   const gh = Math.ceil((rows - 1) / step) + 2
   if (scratch.length < gw * gh) scratch = new Float32Array(gw * gh)

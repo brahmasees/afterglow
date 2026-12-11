@@ -11,13 +11,21 @@ export const PRESETS: Record<string, Deep<Settings>> = {
     glow: { strength: 0.9 },
   },
   pulse: {
-    motion: { flow: { amp: 0.05 }, sway: { amp: 0 }, sweep: { mode: 'radial', amp: 3, freq: 0.25 } },
+    motion: {
+      flow: { amp: 0.05 },
+      sway: { amp: 0 },
+      sweep: { mode: 'radial', amp: 3, freq: 0.25 },
+    },
     glow: { pulse: 0.6 },
   },
   scanline: {
     chars: { ramp: 'classic' },
     color: { mode: 'mono', mono: '#39ff6a' },
-    motion: { flow: { amp: 0.04 }, sway: { amp: 0 }, sweep: { mode: 'linear', amp: 3, angle: 45, freq: 0.2 } },
+    motion: {
+      flow: { amp: 0.04 },
+      sway: { amp: 0 },
+      sweep: { mode: 'linear', amp: 3, angle: 45, freq: 0.2 },
+    },
   },
   smoke: {
     color: { mode: 'gradient', gradient: 'fire' },

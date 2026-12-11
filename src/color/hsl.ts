@@ -9,7 +9,7 @@ export function rotateHue(a: Float32Array | Uint8ClampedArray, o: number, deg: n
   // rotation matrix about (1,1,1)/sqrt(3)
   const k = (1 - c) / 3
   const q = Math.sqrt(1 / 3) * s
-  a[o] = (R * (c + k) + G * (k - q) + B * (k + q))
-  a[o + 1] = (R * (k + q) + G * (c + k) + B * (k - q))
-  a[o + 2] = (R * (k - q) + G * (k + q) + B * (c + k))
+  a[o] = R * (c + k) + G * (k - q) + B * (k + q)
+  a[o + 1] = R * (k + q) + G * (c + k) + B * (k - q)
+  a[o + 2] = R * (k - q) + G * (k + q) + B * (c + k)
 }

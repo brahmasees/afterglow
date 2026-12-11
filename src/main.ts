@@ -37,7 +37,8 @@ let playing = true
 let last = performance.now()
 
 function refresh() {
-  if (cover && (!raw || raw.cols !== s.cols || raw.rows !== rowsNow())) raw = makeRaw(cover, s.cols, s.charAspect)
+  if (cover && (!raw || raw.cols !== s.cols || raw.rows !== rowsNow()))
+    raw = makeRaw(cover, s.cols, s.charAspect)
   if (raw) src = buildSource(raw, s, subject ? maskForGrid(subject, raw.cols, raw.rows) : undefined)
   if (s.bg.cutout) void ensureSubject()
   glyphs = glyphTable(s)
@@ -59,7 +60,8 @@ async function ensureSubject() {
   segBusy = false
   panel.refresh()
 }
-const rowsNow = () => Math.max(1, Math.round(s.cols * (cover!.height / cover!.width) * s.charAspect))
+const rowsNow = () =>
+  Math.max(1, Math.round(s.cols * (cover!.height / cover!.width) * s.charAspect))
 
 function frame(now: number) {
   requestAnimationFrame(frame)
@@ -106,9 +108,17 @@ const panel = createPanel($('panel'), s, refresh, stats, ex, {
     if (job) return
     job = new AbortController()
     const view: ExportView =
-      ex.view === 'wipe sweep' ? { mode: 'wipe', wipe: 0, sweep: true }
-      : { mode: ex.view === 'current' ? viewer.mode : ex.view, wipe: viewer.wipe, sweep: false }
-    await runExport({ src, s, glyphs, cover }, thetaOf(t, s.motion.loopSec), ex, view, (x) => (ex.status = x), job.signal)
+      ex.view === 'wipe sweep'
+        ? { mode: 'wipe', wipe: 0, sweep: true }
+        : { mode: ex.view === 'current' ? viewer.mode : ex.view, wipe: viewer.wipe, sweep: false }
+    await runExport(
+      { src, s, glyphs, cover },
+      thetaOf(t, s.motion.loopSec),
+      ex,
+      view,
+      (x) => (ex.status = x),
+      job.signal,
+    )
     job = null
   },
   cancel: () => job?.abort(),
@@ -130,11 +140,15 @@ addEventListener('drop', (e) => {
 
 const setMode = (m: ViewMode) => {
   viewer.setMode(m)
-  document.querySelectorAll<HTMLElement>('.modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m))
+  document
+    .querySelectorAll<HTMLElement>('.modes button')
+    .forEach((b) => b.classList.toggle('on', b.dataset.mode === m))
   dirty = true
 }
 viewer.onWipe = () => (dirty = true)
-document.querySelectorAll<HTMLElement>('.modes button').forEach((b) => (b.onclick = () => setMode(b.dataset.mode as ViewMode)))
+document
+  .querySelectorAll<HTMLElement>('.modes button')
+  .forEach((b) => (b.onclick = () => setMode(b.dataset.mode as ViewMode)))
 setMode('full')
 
 addEventListener('keydown', (e) => {
@@ -146,4 +160,5 @@ addEventListener('keydown', (e) => {
 })
 
 // dev only: lets scripts and the console drive settings
-if (import.meta.env.DEV) Object.assign(window, { __s: s, __refresh: refresh, __panel: panel, __stats: stats, __ex: ex })
+if (import.meta.env.DEV)
+  Object.assign(window, { __s: s, __refresh: refresh, __panel: panel, __stats: stats, __ex: ex })

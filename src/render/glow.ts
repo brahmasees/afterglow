@@ -14,7 +14,13 @@ export class Glow {
   private img: ImageData | null = null
 
   // mask: white glyphs, before they are colored. Adds the bloom to o.
-  apply(o: CanvasRenderingContext2D, mask: HTMLCanvasElement, fb: FrameBuffer, p: Settings['glow'], strength: number) {
+  apply(
+    o: CanvasRenderingContext2D,
+    mask: HTMLCanvasElement,
+    fb: FrameBuffer,
+    p: Settings['glow'],
+    strength: number,
+  ) {
     const W = mask.width
     const H = mask.height
     const sw = this.small
@@ -24,13 +30,15 @@ export class Glow {
     c.width = fb.cols
     c.height = fb.rows
     const cc = c.getContext('2d')!
-    if (this.img?.width !== fb.cols || this.img.height !== fb.rows) this.img = cc.createImageData(fb.cols, fb.rows)
+    if (this.img?.width !== fb.cols || this.img.height !== fb.rows)
+      this.img = cc.createImageData(fb.cols, fb.rows)
     const img = this.img
     for (let i = 0; i < fb.cols * fb.rows; i++) {
       img.data[i * 4] = fb.rgb[i * 3]
       img.data[i * 4 + 1] = fb.rgb[i * 3 + 1]
       img.data[i * 4 + 2] = fb.rgb[i * 3 + 2]
-      img.data[i * 4 + 3] = 255 * fb.alpha[i] * smooth(p.threshold - 0.15, p.threshold + 0.15, fb.level[i])
+      img.data[i * 4 + 3] =
+        255 * fb.alpha[i] * smooth(p.threshold - 0.15, p.threshold + 0.15, fb.level[i])
     }
     cc.putImageData(img, 0, 0)
     const s = sw.getContext('2d')!
@@ -51,4 +59,5 @@ export class Glow {
 }
 
 // Breathing: one full cycle per loop, so the loop stays seamless.
-export const glowStrength = (p: Settings['glow'], theta: number) => Math.max(0, p.strength * (1 + p.pulse * Math.sin(theta)))
+export const glowStrength = (p: Settings['glow'], theta: number) =>
+  Math.max(0, p.strength * (1 + p.pulse * Math.sin(theta)))

@@ -4,7 +4,15 @@ export const TILE = 4 // 4x4 pixels, the size of one cell in the hi-res copy
 
 // Best glyph per cell: smallest squared error between the cell's 4x4 tile and each glyph bitmap.
 // bitmaps: count * 16 coverage values 0..1. Returns an index 0..count-1 per cell.
-export function matchShapes(hi: Float32Array, hw: number, cols: number, rows: number, bitmaps: Float32Array, count: number, invert: boolean) {
+export function matchShapes(
+  hi: Float32Array,
+  hw: number,
+  cols: number,
+  rows: number,
+  bitmaps: Float32Array,
+  count: number,
+  invert: boolean,
+) {
   const out = new Uint16Array(cols * rows)
   const tile = new Float32Array(TILE * TILE)
   for (let cy = 0; cy < rows; cy++)
@@ -20,7 +28,10 @@ export function matchShapes(hi: Float32Array, hw: number, cols: number, rows: nu
       for (let g = 0; g < count; g++) {
         let d = 0
         for (let p = 0; p < 16; p++) d += (tile[p] - bitmaps[g * 16 + p]) ** 2
-        if (d < bd) (bd = d), (best = g)
+        if (d < bd) {
+          bd = d
+          best = g
+        }
       }
       out[cy * cols + cx] = best
     }
@@ -50,7 +61,8 @@ export function glyphBitmaps(chars: string[], font: string, aspect: number) {
         let sum = 0
         let n = 0
         for (let y = Math.floor((j * ch) / TILE); y < Math.floor(((j + 1) * ch) / TILE); y++)
-          for (let x = (i * cw) / TILE; x < ((i + 1) * cw) / TILE; x++, n++) sum += d[(y * cw + x) * 4 + 3] / 255
+          for (let x = (i * cw) / TILE; x < ((i + 1) * cw) / TILE; x++, n++)
+            sum += d[(y * cw + x) * 4 + 3] / 255
         out[g * 16 + j * TILE + i] = sum / n
       }
     let mean = 0

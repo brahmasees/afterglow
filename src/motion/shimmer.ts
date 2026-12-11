@@ -11,8 +11,14 @@ export function pickInBucket(pos: number, a: number, e: number, noise: number, a
 }
 
 // Slow hue drift (degrees) and fast sparkle (-1..1), both smooth in space.
-export const hueField = (out: Float32Array, cols: number, rows: number, theta: number, n: N4, deg: number) =>
-  field(out, cols, rows, (x, y) => deg * loopNoise(n, x * 0.04 + 400, y * 0.04, theta, 0.5))
+export const hueField = (
+  out: Float32Array,
+  cols: number,
+  rows: number,
+  theta: number,
+  n: N4,
+  deg: number,
+) => field(out, cols, rows, (x, y) => deg * loopNoise(n, x * 0.04 + 400, y * 0.04, theta, 0.5))
 
 export const sparkleField = (out: Float32Array, cols: number, rows: number, theta: number, n: N4) =>
   field(out, cols, rows, (x, y) => loopNoise(n, x * 0.3 + 600, y * 0.3, theta, 2))

@@ -14,10 +14,17 @@ export function clahe(l: Float32Array, w: number, h: number, tiles = 8, clip = 3
       const y1 = Math.floor((ty + 1) * th)
       let n = 0
       for (let y = y0; y < y1; y++)
-        for (let x = x0; x < x1; x++) (hist[Math.min(bins - 1, Math.floor(l[y * w + x] * bins))]++, n++)
+        for (let x = x0; x < x1; x++) {
+          hist[Math.min(bins - 1, Math.floor(l[y * w + x] * bins))]++
+          n++
+        }
       const lim = Math.max(1, (clip * n) / bins)
       let over = 0
-      for (let b = 0; b < bins; b++) if (hist[b] > lim) (over += hist[b] - lim), (hist[b] = lim)
+      for (let b = 0; b < bins; b++)
+        if (hist[b] > lim) {
+          over += hist[b] - lim
+          hist[b] = lim
+        }
       let acc = 0
       const o = (ty * tiles + tx) * bins
       for (let b = 0; b < bins; b++) {
@@ -37,8 +44,10 @@ export function clahe(l: Float32Array, w: number, h: number, tiles = 8, clip = 3
       const tx1 = Math.min(tiles - 1, tx0 + 1)
       const wx = fx - tx0
       const b = Math.min(bins - 1, Math.floor(l[y * w + x] * bins))
-      const a = luts[(ty0 * tiles + tx0) * bins + b] * (1 - wx) + luts[(ty0 * tiles + tx1) * bins + b] * wx
-      const c = luts[(ty1 * tiles + tx0) * bins + b] * (1 - wx) + luts[(ty1 * tiles + tx1) * bins + b] * wx
+      const a =
+        luts[(ty0 * tiles + tx0) * bins + b] * (1 - wx) + luts[(ty0 * tiles + tx1) * bins + b] * wx
+      const c =
+        luts[(ty1 * tiles + tx0) * bins + b] * (1 - wx) + luts[(ty1 * tiles + tx1) * bins + b] * wx
       out[y * w + x] = a * (1 - wy) + c * wy
     }
   }

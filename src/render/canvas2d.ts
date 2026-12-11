@@ -12,12 +12,22 @@ export class Renderer {
   private glow = new Glow()
   private img: ImageData | null = null
 
-  draw(out: HTMLCanvasElement, fb: FrameBuffer, g: Glyphs, s: Settings, bg: string, targetW: number, theta = 0) {
+  draw(
+    out: HTMLCanvasElement,
+    fb: FrameBuffer,
+    g: Glyphs,
+    s: Settings,
+    bg: string,
+    targetW: number,
+    theta = 0,
+  ) {
     const { cw, ch } = cellPx(targetW, fb.cols, s.charAspect)
     const W = fb.cols * cw
     const H = fb.rows * ch
-    if (out.width !== W || out.height !== H) (out.width = W), (out.height = H)
-    for (const c of [this.mask]) if (c.width !== W || c.height !== H) (c.width = W), (c.height = H)
+    for (const c of [out, this.mask]) {
+      if (c.width !== W) c.width = W
+      if (c.height !== H) c.height = H
+    }
     this.colors.width = fb.cols
     this.colors.height = fb.rows
 
@@ -35,7 +45,8 @@ export class Renderer {
       }
 
     const cc = this.colors.getContext('2d')!
-    if (this.img?.width !== fb.cols || this.img.height !== fb.rows) this.img = cc.createImageData(fb.cols, fb.rows)
+    if (this.img?.width !== fb.cols || this.img.height !== fb.rows)
+      this.img = cc.createImageData(fb.cols, fb.rows)
     const img = this.img
     for (let i = 0; i < fb.cols * fb.rows; i++) {
       img.data[i * 4] = fb.rgb[i * 3]

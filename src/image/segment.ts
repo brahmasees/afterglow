@@ -7,16 +7,19 @@ export async function segmentCover(cover: ImageBitmap): Promise<HTMLCanvasElemen
   c.getContext('2d')!.drawImage(cover, 0, 0)
   const blob = await c.convertToBlob({ type: 'image/png' })
   const w = worker
-  const r = await new Promise<{ w: number; h: number; alpha: Uint8Array; error?: string }>((res, rej) => {
-    w.onmessage = (e) => (e.data.error ? rej(new Error(e.data.error)) : res(e.data))
-    w.onerror = (e) => rej(new Error(e.message))
-    w.postMessage(blob)
-  })
+  const r = await new Promise<{ w: number; h: number; alpha: Uint8Array; error?: string }>(
+    (res, rej) => {
+      w.onmessage = (e) => (e.data.error ? rej(new Error(e.data.error)) : res(e.data))
+      w.onerror = (e) => rej(new Error(e.message))
+      w.postMessage(blob)
+    },
+  )
   const out = document.createElement('canvas')
   out.width = r.w
   out.height = r.h
   const img = new ImageData(r.w, r.h)
-  for (let i = 0; i < r.alpha.length; i++) img.data.set([r.alpha[i], r.alpha[i], r.alpha[i], 255], i * 4)
+  for (let i = 0; i < r.alpha.length; i++)
+    img.data.set([r.alpha[i], r.alpha[i], r.alpha[i], 255], i * 4)
   out.getContext('2d')!.putImageData(img, 0, 0)
   return out
 }

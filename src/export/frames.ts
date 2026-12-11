@@ -38,7 +38,13 @@ export function renderStill(c: Ctx, theta: number, size: number, v: ExportView, 
 // Deterministic loop: warm-up first, so frame n would equal frame 0 again.
 export async function renderLoop(
   c: Ctx,
-  o: { size: number; fps: number; view: ExportView; onFrame: (out: HTMLCanvasElement, i: number, n: number) => Promise<void> | void; signal?: AbortSignal },
+  o: {
+    size: number
+    fps: number
+    view: ExportView
+    onFrame: (out: HTMLCanvasElement, i: number, n: number) => Promise<void> | void
+    signal?: AbortSignal
+  },
 ) {
   const n = Math.max(2, Math.round(c.s.motion.loopSec * o.fps))
   const dt = 1 / o.fps
@@ -54,7 +60,13 @@ export async function renderLoop(
     r.draw(ascii, e.frame(c.src, c.s, c.glyphs, th(i), dt), c.glyphs, c.s, bg, o.size, th(i))
     const { w, h } = viewSize(o.view.mode, ascii.width, ascii.height)
     out ??= makeOut(w, h)
-    compose(out.getContext('2d')!, o.view.mode, ascii, c.cover, o.view.sweep ? wipeAt(i, n) : o.view.wipe)
+    compose(
+      out.getContext('2d')!,
+      o.view.mode,
+      ascii,
+      c.cover,
+      o.view.sweep ? wipeAt(i, n) : o.view.wipe,
+    )
     await o.onFrame(out, i, n)
     if (i % 4 === 3) await new Promise((r) => setTimeout(r)) // let the page show progress
   }

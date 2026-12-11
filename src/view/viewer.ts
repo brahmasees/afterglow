@@ -25,7 +25,8 @@ export function createViewer(view: HTMLCanvasElement) {
     },
     draw(ascii: HTMLCanvasElement, cover: ImageBitmap) {
       const { w, h } = viewSize(v.mode, ascii.width, ascii.height)
-      if (view.width !== w || view.height !== h) (view.width = w), (view.height = h)
+      if (view.width !== w) view.width = w
+      if (view.height !== h) view.height = h
       compose(ctx, v.mode, ascii, cover, v.wipe)
     },
   })

@@ -6,9 +6,14 @@ import type { SourceImage } from './types'
 
 // 2x1 grid: one white cell, one black cell
 const src = (): SourceImage => ({
-  cols: 2, rows: 1, hw: 8, hh: 4,
-  grid: new Float32Array([1, 1, 1, 0, 0, 0]), hi: new Float32Array(0),
-  keep: new Float32Array([1, 1]), border: [0, 0, 0],
+  cols: 2,
+  rows: 1,
+  hw: 8,
+  hh: 4,
+  grid: new Float32Array([1, 1, 1, 0, 0, 0]),
+  hi: new Float32Array(0),
+  keep: new Float32Array([1, 1]),
+  border: [0, 0, 0],
 })
 // motion off: these tests check the static mapping
 const s = () => {

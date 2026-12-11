@@ -12,7 +12,10 @@ test('soft cut is smooth and symmetric', () => {
 })
 
 test('key mask blanks the border color and keeps the rest', () => {
-  const g = new Float32Array([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 0, 0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5])
+  const g = new Float32Array([
+    0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 0, 0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+    0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+  ])
   const key = borderColor(g, 3, 3)
   expect(key).toEqual([0.5, 0.5, 0.5])
   const m = keyMask(g, 9, key, 0.2)

@@ -9,10 +9,19 @@ const cols = 24
 const rows = 14
 const hw = cols * HI
 const hh = rows * HI
-const hi = Float32Array.from({ length: hw * hh * 3 }, (_, i) => 0.5 + 0.5 * Math.sin(i * 0.013) * Math.cos(i * 0.0007))
+const hi = Float32Array.from(
+  { length: hw * hh * 3 },
+  (_, i) => 0.5 + 0.5 * Math.sin(i * 0.013) * Math.cos(i * 0.0007),
+)
 const src: SourceImage = {
-  cols, rows, hw, hh, hi, grid: blockAvg(hi, hw, hh, HI),
-  keep: new Float32Array(cols * rows).fill(1), border: [0, 0, 0],
+  cols,
+  rows,
+  hw,
+  hh,
+  hi,
+  grid: blockAvg(hi, hw, hh, HI),
+  keep: new Float32Array(cols * rows).fill(1),
+  border: [0, 0, 0],
 }
 
 test('the same frame comes back one loop later', () => {
@@ -42,5 +51,6 @@ test('the same frame comes back one loop later', () => {
   let same = 0
   for (let i = 0; i < first.glyph.length; i++) if (first.glyph[i] === last.glyph[i]) same++
   expect(same / first.glyph.length).toBeGreaterThan(0.97)
-  for (let i = 0; i < first.rgb.length; i++) expect(Math.abs(first.rgb[i] - last.rgb[i])).toBeLessThan(2)
+  for (let i = 0; i < first.rgb.length; i++)
+    expect(Math.abs(first.rgb[i] - last.rgb[i])).toBeLessThan(2)
 })

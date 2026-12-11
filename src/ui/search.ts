@@ -1,10 +1,6 @@
 import { type Album, searchAlbums } from '../image/search'
 
-export function initSearch(
-  form: HTMLFormElement,
-  box: HTMLElement,
-  onPick: (a: Album) => void,
-) {
+export function initSearch(form: HTMLFormElement, box: HTMLElement, onPick: (a: Album) => void) {
   const input = form.querySelector('input')!
   const close = () => (box.hidden = true)
   form.addEventListener('submit', async (e) => {

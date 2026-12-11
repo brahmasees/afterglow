@@ -33,7 +33,10 @@ export function buildSource(raw: Raw, s: Settings, cutout?: Float32Array): Sourc
   if (s.tone.clahe > 0) localContrast(hi, hw, hh, s.tone.clahe)
   const grid = blockAvg(hi, hw, hh, HI)
   const border = borderColor(grid, cols, rows)
-  const keep = s.bg.key ? keyMask(grid, cols * rows, border, s.bg.keyTol) : new Float32Array(cols * rows).fill(1)
-  if (s.bg.cutout && cutout && cutout.length === keep.length) for (let i = 0; i < keep.length; i++) keep[i] *= cutout[i]
+  const keep = s.bg.key
+    ? keyMask(grid, cols * rows, border, s.bg.keyTol)
+    : new Float32Array(cols * rows).fill(1)
+  if (s.bg.cutout && cutout && cutout.length === keep.length)
+    for (let i = 0; i < keep.length; i++) keep[i] *= cutout[i]
   return { cols, rows, hw, hh, grid, hi, keep, border }
 }

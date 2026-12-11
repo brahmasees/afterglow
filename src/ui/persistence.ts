@@ -13,7 +13,8 @@ function merge(dst: Record<string, unknown>, src: Record<string, unknown>) {
   for (const k of Object.keys(dst)) {
     const d = dst[k]
     const v = src?.[k]
-    if (d && typeof d === 'object') merge(d as Record<string, unknown>, (v ?? {}) as Record<string, unknown>)
+    if (d && typeof d === 'object')
+      merge(d as Record<string, unknown>, (v ?? {}) as Record<string, unknown>)
     else if (typeof v === typeof d) dst[k] = v
   }
 }

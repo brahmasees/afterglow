@@ -11,7 +11,14 @@ test('maps results and encodes the query', async () => {
     return {
       ok: true,
       json: async () => ({
-        results: [{ collectionId: 1, collectionName: 'A', artistName: 'B', artworkUrl100: 'h/100x100bb.jpg' }],
+        results: [
+          {
+            collectionId: 1,
+            collectionName: 'A',
+            artistName: 'B',
+            artworkUrl100: 'h/100x100bb.jpg',
+          },
+        ],
       }),
     }
   }) as unknown as typeof fetch

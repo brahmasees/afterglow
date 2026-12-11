@@ -34,7 +34,13 @@ export type Settings = {
     loopSec: number
     flow: { amp: number; scale: number; speed: number; octave2: number; warp: number }
     sway: { amp: number; scale: number; speed: number }
-    sweep: { mode: 'off' | 'linear' | 'radial'; amp: number; angle: number; freq: number; cycles: number }
+    sweep: {
+      mode: 'off' | 'linear' | 'radial'
+      amp: number
+      angle: number
+      freq: number
+      cycles: number
+    }
     shimmer: number
     smooth: number // 0 = off, near 1 = slow easing
     hyst: number
