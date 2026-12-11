@@ -1,6 +1,6 @@
 # Progress
 
-Current step: 6
+Current step: 7
 
 ## Step 0
 - [x] 0.1 repo and scaffold
@@ -69,3 +69,14 @@ Gate readings (Chrome, macOS, all motion effects on: radial sweep, shimmer, hue 
 | 250 | 60 | 9.3 | 5.3 | 30 | pass |
 
 Both pass on Canvas2D, so step 7.4 (WebGL) is skipped.
+
+## Step 6
+- [x] 6.1 frames
+- [x] 6.2 png
+- [x] 6.3 gif
+- [x] 6.4 mp4
+- [x] 6.5 wipe in export
+- [x] 6.6 export panel
+- [x] 6.7 docs
+
+Checked: mp4 is H.264, 60 frames for a 2 s loop. The PSNR from the last frame to the first (23.0 dB) is in the range of normal neighbor frames (22 to 24 dB).

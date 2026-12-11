@@ -11,4 +11,5 @@ Read the pages in order.
 | [05-color.md](05-color.md) | Color modes and background |
 | [06-motion.md](06-motion.md) | How the animation works |
 | [07-drawing-and-glow.md](07-drawing-and-glow.md) | Atlas and glow |
+| [08-export.md](08-export.md) | PNG, GIF and MP4 |
 | [glossary.md](glossary.md) | Words used in these pages |
