@@ -36,7 +36,7 @@ export type Settings = {
     sway: { amp: number; scale: number; speed: number }
     sweep: { mode: 'off' | 'linear' | 'radial'; amp: number; angle: number; freq: number; cycles: number }
     shimmer: number
-    smooth: number // 0 = off
+    smooth: number // 0 = off, near 1 = slow easing
     hyst: number
     hue: number // degrees of drift
     sparkle: number
@@ -77,7 +77,7 @@ export const defaults = (): Settings => ({
     sway: { amp: 1, scale: 0.06, speed: 0.6 },
     sweep: { mode: 'off', amp: 2, angle: 30, freq: 0.15, cycles: 1 },
     shimmer: 0,
-    smooth: 0.2,
+    smooth: 0.8,
     hyst: 0.1,
     hue: 0,
     sparkle: 0,

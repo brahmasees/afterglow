@@ -17,7 +17,7 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
     folders.push(f)
     return f
   }
-  const num = <T extends object>(f: FolderApi, o: T, k: keyof T & string, min: number, max: number, step = 0.01, label = k) =>
+  const num = <T extends object>(f: FolderApi, o: T, k: keyof T & string, min: number, max: number, step = 0.01, label: string = k) =>
     f.addBinding(o, k, { min, max, step, label })
 
   const grid = folder('grid', true)
@@ -52,6 +52,25 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   bg.addBinding(s.bg, 'color')
   bg.addBinding(s.bg, 'tint')
   bg.addBinding(s.bg, 'light')
+
+  const motion = folder('motion')
+  num(motion, s.motion, 'loopSec', 2, 10, 0.5)
+  num(motion, s.motion.flow, 'amp', 0, 0.4, 0.01, 'flow amp')
+  num(motion, s.motion.flow, 'scale', 0.01, 0.15, 0.005, 'flow scale')
+  num(motion, s.motion.flow, 'speed', 0.1, 2, 0.05, 'flow speed')
+  num(motion, s.motion.flow, 'octave2', 0, 1, 0.05, 'flow 2nd octave')
+  num(motion, s.motion.flow, 'warp', 0, 2, 0.05, 'flow warp')
+  num(motion, s.motion.sway, 'amp', 0, 3, 0.05, 'sway amp')
+  num(motion, s.motion.sway, 'scale', 0.01, 0.15, 0.005, 'sway scale')
+  num(motion, s.motion.sway, 'speed', 0.1, 2, 0.05, 'sway speed')
+  motion.addBinding(s.motion.sweep, 'mode', { options: opts(['off', 'linear', 'radial']), label: 'sweep' })
+  num(motion, s.motion.sweep, 'amp', 0, 6, 0.1, 'sweep amp')
+  num(motion, s.motion.sweep, 'angle', 0, 360, 1, 'sweep angle')
+  num(motion, s.motion.sweep, 'freq', 0.02, 0.6, 0.01, 'sweep width')
+  num(motion, s.motion.sweep, 'cycles', 1, 4, 1, 'sweep speed')
+  num(motion, s.motion, 'shimmer', 0, 1)
+  num(motion, s.motion, 'smooth', 0, 0.97)
+  num(motion, s.motion, 'hyst', 0, 0.5)
 
   const file = folder('settings')
   const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' })

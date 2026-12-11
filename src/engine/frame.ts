@@ -1,6 +1,5 @@
 import { cutoff } from '../image/background'
 import { lum } from '../image/tone'
-import { rampIndex } from '../chars/ramps'
 import { bucketOf, makeBuckets } from '../chars/buckets'
 import { ditherLevels } from '../chars/dither'
 import { sobel, edgeDir } from '../chars/edges'
@@ -10,6 +9,7 @@ import { kmeans, nearest } from '../color/palette'
 import { flowField } from '../motion/flow'
 import { makeNoise } from '../motion/loop'
 import { pickInBucket, shimmerField } from '../motion/shimmer'
+import { ease, easeK, hysteresis } from '../motion/smoothing'
 import { sweepOffset } from '../motion/sweep'
 import { sampleWarped, swayFields } from '../motion/warp'
 import type { Settings } from '../settings'
@@ -26,6 +26,9 @@ export class Engine {
   private dy = new Float32Array(0)
   private px = new Float32Array(0)
   private shim = new Float32Array(0)
+  private cur = new Float32Array(0) // smoothed brightness, per cell
+  private idx = new Int16Array(0) // last ramp position, for hysteresis
+  private primed = false
   private n4 = makeNoise()
   private memo = new Map<string, unknown>()
   private memoSrc: SourceImage | null = null
@@ -49,9 +52,17 @@ export class Engine {
     this.dy = new Float32Array(n)
     this.px = new Float32Array(n * 3)
     this.shim = new Float32Array(n)
+    this.cur = new Float32Array(n)
+    this.idx = new Int16Array(n)
+    this.primed = false
   }
 
-  frame(src: SourceImage, s: Settings, g: Glyphs, theta = 0): FrameBuffer {
+  // forget the smoothing state, for example after a jump in time
+  reset() {
+    this.primed = false
+  }
+
+  frame(src: SourceImage, s: Settings, g: Glyphs, theta = 0, dt = 1 / 60): FrameBuffer {
     const { cols, rows, keep } = src
     const n = cols * rows
     this.resize(n, cols, rows)
@@ -68,6 +79,7 @@ export class Engine {
     const shim = c.bucket > 1 && m.shimmer > 0 ? this.shim : null
     if (shim) shimmerField(shim, cols, rows, theta, this.n4)
     const bk = shim ? this.cached(src, `b${nr}${c.bucket}`, () => ({ r: makeBuckets(nr, c.bucket), of: bucketOf(nr, c.bucket) })) : null
+    const k = easeK(m.smooth, dt)
     const flow = m.flow.amp > 0 ? this.flow : null
     if (flow) flowField(flow, cols, rows, theta, m.flow, this.n4)
     const inv = c.invert
@@ -104,17 +116,21 @@ export class Engine {
       let b = l * cutoff(l, s.bg.cutoff, s.bg.soft) * keep[i]
       if (dither) b += dither[i]
       b = b < 0 ? 0 : b > 1 ? 1 : b
-      let pos = rampIndex(b, nr)
-      if (m.sweep.mode !== 'off' && pos > 0) {
-        const v = Math.round(b * (nr - 1) + sweepOffset(i % cols, (i / cols) | 0, cols, rows, theta, m.sweep))
-        pos = v < 1 ? 1 : v > nr - 1 ? nr - 1 : v
+      b = this.cur[i] = this.primed ? ease(this.cur[i], b, k) : b
+      let v = b * (nr - 1)
+      if (m.sweep.mode !== 'off' && v >= 0.5) {
+        v += sweepOffset(i % cols, (i / cols) | 0, cols, rows, theta, m.sweep)
+        v = v < 1 ? 1 : v > nr - 1 ? nr - 1 : v
       }
+      let pos = this.primed ? hysteresis(this.idx[i], v, m.hyst) : Math.round(v)
+      pos = pos < 0 ? 0 : pos > nr - 1 ? nr - 1 : pos
+      this.idx[i] = pos
+      let level = b
       if (shim && bk && pos > 0) {
         const [a, e] = bk.r[bk.of[pos]]
         pos = pickInBucket(pos, a, e, shim[i], m.shimmer)
       }
       let gi = g.ramp[pos]
-      let level = b
       if (useEdge && b > 0.02 && mag[i] > c.edgeThreshold) {
         gi = g.edge[edgeDir(gx[i], gy[i])]
         level = Math.max(b, c.edge)
@@ -145,6 +161,7 @@ export class Engine {
       fb.rgb[i * 3 + 2] = bl * 255
       fb.alpha[i] = a
     }
+    this.primed = true
     return fb
   }
 }
