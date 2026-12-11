@@ -46,3 +46,10 @@ test('gradient color follows brightness', () => {
   const fb = new Engine().frame(src(), o, glyphTable(o))
   expect(fb.rgb[0]).toBeGreaterThan(200) // white end of fire is bright
 })
+test('sweep moves characters but keeps blanks blank', () => {
+  const o = s()
+  o.motion.sweep = { mode: 'linear', amp: 3, angle: 0, freq: 0.1, cycles: 1 }
+  const g = glyphTable(o)
+  const fb = new Engine().frame(src(), o, g, 1)
+  expect(g.list[fb.glyph[1]]).toBe(' ')
+})

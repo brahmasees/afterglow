@@ -8,6 +8,7 @@ import { GRADIENTS, gradientLut, parseHex } from '../color/gradient'
 import { kmeans, nearest } from '../color/palette'
 import { flowField } from '../motion/flow'
 import { makeNoise } from '../motion/loop'
+import { sweepOffset } from '../motion/sweep'
 import { sampleWarped, swayFields } from '../motion/warp'
 import type { Settings } from '../settings'
 import { type FrameBuffer, type SourceImage, makeFrame } from './types'
@@ -96,7 +97,12 @@ export class Engine {
       let b = l * cutoff(l, s.bg.cutoff, s.bg.soft) * keep[i]
       if (dither) b += dither[i]
       b = b < 0 ? 0 : b > 1 ? 1 : b
-      let gi = g.ramp[rampIndex(b, nr)]
+      let pos = rampIndex(b, nr)
+      if (m.sweep.mode !== 'off' && pos > 0) {
+        const v = Math.round(b * (nr - 1) + sweepOffset(i % cols, (i / cols) | 0, cols, rows, theta, m.sweep))
+        pos = v < 1 ? 1 : v > nr - 1 ? nr - 1 : v
+      }
+      let gi = g.ramp[pos]
       let level = b
       if (useEdge && b > 0.02 && mag[i] > c.edgeThreshold) {
         gi = g.edge[edgeDir(gx[i], gy[i])]
