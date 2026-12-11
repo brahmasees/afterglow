@@ -13,4 +13,5 @@ Read the pages in order.
 | [07-drawing-and-glow.md](07-drawing-and-glow.md) | Atlas and glow |
 | [08-export.md](08-export.md) | PNG, GIF and MP4 |
 | [09-advanced-modes.md](09-advanced-modes.md) | Braille, shape, cutout |
+| [10-code-map.md](10-code-map.md) | Where the code lives |
 | [glossary.md](glossary.md) | Words used in these pages |

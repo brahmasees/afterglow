@@ -1,6 +1,6 @@
 # Progress
 
-Current step: 8
+Current step: 8 (release prep, waiting for your go on 8.2)
 
 ## Step 0
 - [x] 0.1 repo and scaffold
@@ -87,3 +87,8 @@ Checked: mp4 is H.264, 60 frames for a 2 s loop. The PSNR from the last frame to
 - [x] 7.3 subject cutout (RMBG-1.4 in a worker; checked in Chrome, model ready in about 14 s)
 - [x] 7.4 skipped, the step 5.4 gate passed
 - [x] 7.5 docs
+
+## Step 8
+- [x] 8.1 readme with renders made by the app
+- [ ] 8.2 pages workflow and public repo, waiting for your go
+- [x] 8.3 code map and a check of the docs text (no sentence over 25 words, no dashes)
