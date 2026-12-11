@@ -9,6 +9,7 @@ import { defaults } from './settings'
 import { thetaOf } from './motion/loop'
 import { loadJson } from './ui/persistence'
 import { createPanel } from './ui/panel'
+import { initTransport } from './ui/transport'
 import { initSearch } from './ui/search'
 import type { ViewMode } from './view/compositor'
 import { createViewer } from './view/viewer'
@@ -37,15 +38,17 @@ const rowsNow = () => Math.max(1, Math.round(s.cols * (cover!.height / cover!.wi
 
 function frame(now: number) {
   requestAnimationFrame(frame)
-  if (playing) t += (now - last) / 1000
+  const dt = Math.min(0.1, (now - last) / 1000)
+  if (playing) t += dt
   last = now
   if (!src || !cover || (!playing && !dirty)) return
   dirty = false
   const w = 1200
   ascii.width = w
   ascii.height = Math.round((w / src.cols / s.charAspect) * src.rows)
-  draw(ascii, engine.frame(src, s, glyphs, thetaOf(t, s.motion.loopSec)), glyphs, s, canvasColor(s.bg, src.border))
+  draw(ascii, engine.frame(src, s, glyphs, thetaOf(t, s.motion.loopSec), dt || 1 / 60), glyphs, s, canvasColor(s.bg, src.border))
   viewer.draw(ascii, cover)
+  transport.show(thetaOf(t, s.motion.loopSec) / (2 * Math.PI))
 }
 requestAnimationFrame(frame)
 
@@ -57,6 +60,14 @@ async function show(load: Promise<ImageBitmap>) {
   refresh()
 }
 
+const transport = initTransport($<HTMLButtonElement>('play'), $<HTMLInputElement>('scrub'), {
+  toggle: (p) => (playing = p),
+  seek: (f) => {
+    t = f * s.motion.loopSec
+    if (src) engine.settle(src, s, glyphs, f * 2 * Math.PI)
+    dirty = true
+  },
+})
 const panel = createPanel($('panel'), s, refresh)
 initSearch($<HTMLFormElement>('search'), $('results'), (a) => show(loadUrl(a.art)))
 $<HTMLInputElement>('file').onchange = (e) => {

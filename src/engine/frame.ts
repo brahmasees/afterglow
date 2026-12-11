@@ -67,6 +67,13 @@ export class Engine {
     this.primed = false
   }
 
+  // run a few frames ending at theta, so the easing is in step after a jump in time
+  settle(src: SourceImage, s: Settings, g: Glyphs, theta: number, dt = 1 / 60, steps = 20) {
+    this.reset()
+    const dth = (2 * Math.PI * dt) / s.motion.loopSec
+    for (let j = steps; j > 0; j--) this.frame(src, s, g, theta - j * dth, dt)
+  }
+
   frame(src: SourceImage, s: Settings, g: Glyphs, theta = 0, dt = 1 / 60): FrameBuffer {
     const { cols, rows, keep } = src
     const n = cols * rows
