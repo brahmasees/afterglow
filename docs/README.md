@@ -10,4 +10,5 @@ Read the pages in order.
 | [04-choosing-characters.md](04-choosing-characters.md) | Ramps, edges, dithering |
 | [05-color.md](05-color.md) | Color modes and background |
 | [06-motion.md](06-motion.md) | How the animation works |
+| [07-drawing-and-glow.md](07-drawing-and-glow.md) | Atlas and glow |
 | [glossary.md](glossary.md) | Words used in these pages |
