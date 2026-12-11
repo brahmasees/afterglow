@@ -2,6 +2,7 @@ import { cutoff } from '../image/background'
 import { lum } from '../image/tone'
 import { brailleMask } from '../chars/braille'
 import { bucketOf, makeBuckets } from '../chars/buckets'
+import { glyphBitmaps, matchShapes } from '../chars/shape'
 import { ditherLevels } from '../chars/dither'
 import { sobel, edgeDir } from '../chars/edges'
 import type { Glyphs } from '../chars/glyphs'
@@ -94,6 +95,13 @@ export class Engine {
     const shim = c.bucket > 1 && m.shimmer > 0 ? this.shim : null
     if (shim) shimmerField(shim, cols, rows, theta, this.n4)
     const bk = shim ? this.cached(src, `b${nr}${c.bucket}`, () => ({ r: makeBuckets(nr, c.bucket), of: bucketOf(nr, c.bucket) })) : null
+    // shortcut: the shape is matched on the still image, so sway does not change it. Upgrade: match per frame (slower).
+    const shape =
+      c.mode === 'shape'
+        ? this.cached(src, `s${g.ramp.join()}${s.font}${s.charAspect}${c.invert}`, () =>
+            matchShapes(src.hi, src.hw, cols, rows, glyphBitmaps(g.ramp.map((i) => g.list[i]), s.font, s.charAspect), nr, c.invert),
+          )
+        : null
     const braille = c.mode === 'braille' && g.braille >= 0
     const k = easeK(m.smooth, dt)
     const hue = m.hue > 0 ? this.hue : null
@@ -155,6 +163,7 @@ export class Engine {
         gi = g.edge[edgeDir(gx[i], gy[i])]
         level = Math.max(b, c.edge)
       }
+      if (shape && pos > 0) gi = g.ramp[Math.max(1, shape[i])]
       if (braille) {
         // 2x4 sub-pixels per cell, read from the hi-res copy at the swayed position
         const cx = i % cols

@@ -31,7 +31,7 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   num(grid, s, 'charAspect', 0.4, 0.8)
 
   const chars = folder('characters')
-  chars.addBinding(s.chars, 'mode', { options: opts(['ramp', 'braille']) })
+  chars.addBinding(s.chars, 'mode', { options: opts(['ramp', 'braille', 'shape']) })
   num(chars, s.chars, 'brailleT', 0, 1, 0.01, 'braille threshold')
   chars.addBinding(s.chars, 'ramp', { options: opts(Object.keys(RAMPS)) })
   chars.addBinding(s.chars, 'custom')
