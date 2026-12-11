@@ -11,6 +11,7 @@ const smooth = (a: number, b: number, x: number) => {
 export class Glow {
   private small = document.createElement('canvas')
   private colors = document.createElement('canvas')
+  private img: ImageData | null = null
 
   // mask: white glyphs, before they are colored. Adds the bloom to o.
   apply(o: CanvasRenderingContext2D, mask: HTMLCanvasElement, fb: FrameBuffer, p: Settings['glow'], strength: number) {
@@ -23,7 +24,8 @@ export class Glow {
     c.width = fb.cols
     c.height = fb.rows
     const cc = c.getContext('2d')!
-    const img = cc.createImageData(fb.cols, fb.rows)
+    if (this.img?.width !== fb.cols || this.img.height !== fb.rows) this.img = cc.createImageData(fb.cols, fb.rows)
+    const img = this.img
     for (let i = 0; i < fb.cols * fb.rows; i++) {
       img.data[i * 4] = fb.rgb[i * 3]
       img.data[i * 4 + 1] = fb.rgb[i * 3 + 1]

@@ -1,6 +1,6 @@
 # Progress
 
-Current step: 5
+Current step: 6
 
 ## Step 0
 - [x] 0.1 repo and scaffold
@@ -53,3 +53,19 @@ Current step: 5
 - [x] 4.8 transport
 - [x] 4.9 presets
 - [x] 4.10 docs
+
+## Step 5
+- [x] 5.1 glyph atlas
+- [x] 5.2 glow layer
+- [x] 5.3 glow pulse
+- [x] 5.4 fps graph, profiling, gate (below)
+- [x] 5.5 docs
+
+Gate readings (Chrome, macOS, all motion effects on: radial sweep, shimmer, hue drift, glow):
+
+| Columns | FPS | Engine ms | Draw ms | Target | Result |
+|---|---|---|---|---|---|
+| 140 | 60 | 3.5 | 1.9 | 60 | pass |
+| 250 | 60 | 9.3 | 5.3 | 30 | pass |
+
+Both pass on Canvas2D, so step 7.4 (WebGL) is skipped.

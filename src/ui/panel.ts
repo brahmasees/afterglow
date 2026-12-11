@@ -8,7 +8,7 @@ import { PRESETS, applyPreset, randomize } from './presets'
 const opts = (a: string[]) => Object.fromEntries(a.map((x) => [x, x]))
 
 // one folder open at a time; onChange fires after any edit
-export function createPanel(container: HTMLElement, s: Settings, onChange: () => void) {
+export function createPanel(container: HTMLElement, s: Settings, onChange: () => void, stats: { fps: number }) {
   const refreshAll = () => (pane.refresh(), onChange())
   const pane = new Pane({ container })
   const folders: FolderApi[] = []
@@ -91,6 +91,8 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   file.addButton({ title: 'save json' }).on('click', () => saveJson(s))
   file.addButton({ title: 'load json' }).on('click', () => pick.click())
   file.addButton({ title: 'reset' }).on('click', () => (reset(s), refreshAll()))
+
+  pane.addBinding(stats, 'fps', { readonly: true, view: 'graph', min: 0, max: 90, interval: 250 })
 
   pane.on('change', onChange)
   return { pane, open: (i: number) => (folders[i].expanded = true), refresh: refreshAll }

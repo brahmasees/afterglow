@@ -10,6 +10,7 @@ export class Renderer {
   private mask = document.createElement('canvas')
   private colors = document.createElement('canvas') // one pixel per cell
   private glow = new Glow()
+  private img: ImageData | null = null
 
   draw(out: HTMLCanvasElement, fb: FrameBuffer, g: Glyphs, s: Settings, bg: string, targetW: number, theta = 0) {
     const { cw, ch } = cellPx(targetW, fb.cols, s.charAspect)
@@ -34,7 +35,8 @@ export class Renderer {
       }
 
     const cc = this.colors.getContext('2d')!
-    const img = cc.createImageData(fb.cols, fb.rows)
+    if (this.img?.width !== fb.cols || this.img.height !== fb.rows) this.img = cc.createImageData(fb.cols, fb.rows)
+    const img = this.img
     for (let i = 0; i < fb.cols * fb.rows; i++) {
       img.data[i * 4] = fb.rgb[i * 3]
       img.data[i * 4 + 1] = fb.rgb[i * 3 + 1]

@@ -22,10 +22,12 @@ export const loopNoise = (n: N4, x: number, y: number, theta: number, r: number)
 
 // Fill out (cols*rows) from a function sampled on a coarse lattice and interpolated.
 // Motion fields are smooth, so a step of 2 cells loses nothing and costs a quarter.
+let scratch = new Float32Array(0) // reused between calls: no allocation per frame
 export function field(out: Float32Array, cols: number, rows: number, fn: (x: number, y: number) => number, step = 2) {
   const gw = Math.ceil((cols - 1) / step) + 2
   const gh = Math.ceil((rows - 1) / step) + 2
-  const g = new Float32Array(gw * gh)
+  if (scratch.length < gw * gh) scratch = new Float32Array(gw * gh)
+  const g = scratch
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) g[j * gw + i] = fn(i * step, j * step)
   for (let y = 0; y < rows; y++) {
     const fy = y / step

@@ -26,6 +26,7 @@ let src: ReturnType<typeof buildSource> | null = null
 let glyphs: Glyphs = glyphTable(s)
 let dirty = true
 let t = 0
+const stats = { fps: 60, engineMs: 0, drawMs: 0 }
 let playing = true
 let last = performance.now()
 
@@ -40,12 +41,18 @@ const rowsNow = () => Math.max(1, Math.round(s.cols * (cover!.height / cover!.wi
 function frame(now: number) {
   requestAnimationFrame(frame)
   const dt = Math.min(0.1, (now - last) / 1000)
+  if (dt > 0) stats.fps += (1 / dt - stats.fps) * 0.05
   if (playing) t += dt
   last = now
   if (!src || !cover || (!playing && !dirty)) return
   dirty = false
   const theta = thetaOf(t, s.motion.loopSec)
-  renderer.draw(ascii, engine.frame(src, s, glyphs, theta, dt || 1 / 60), glyphs, s, canvasColor(s.bg, src.border), 1200, theta)
+  const t0 = performance.now()
+  const fb = engine.frame(src, s, glyphs, theta, dt || 1 / 60)
+  const t1 = performance.now()
+  renderer.draw(ascii, fb, glyphs, s, canvasColor(s.bg, src.border), 1200, theta)
+  stats.engineMs += (t1 - t0 - stats.engineMs) * 0.1
+  stats.drawMs += (performance.now() - t1 - stats.drawMs) * 0.1
   viewer.draw(ascii, cover)
   transport.show(theta / (2 * Math.PI))
 }
@@ -67,7 +74,7 @@ const transport = initTransport($<HTMLButtonElement>('play'), $<HTMLInputElement
     dirty = true
   },
 })
-const panel = createPanel($('panel'), s, refresh)
+const panel = createPanel($('panel'), s, refresh, stats)
 initSearch($<HTMLFormElement>('search'), $('results'), (a) => show(loadUrl(a.art)))
 $<HTMLInputElement>('file').onchange = (e) => {
   const f = (e.target as HTMLInputElement).files?.[0]
@@ -100,4 +107,4 @@ addEventListener('keydown', (e) => {
 })
 
 // dev only: lets scripts and the console drive settings
-if (import.meta.env.DEV) Object.assign(window, { __s: s, __refresh: refresh, __panel: panel })
+if (import.meta.env.DEV) Object.assign(window, { __s: s, __refresh: refresh, __panel: panel, __stats: stats })
