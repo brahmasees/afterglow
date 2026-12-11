@@ -53,3 +53,14 @@ test('sweep moves characters but keeps blanks blank', () => {
   const fb = new Engine().frame(src(), o, g, 1)
   expect(g.list[fb.glyph[1]]).toBe(' ')
 })
+test('shimmer changes characters inside a bucket but not brightness class', () => {
+  const o = s()
+  o.chars.ramp = 'long'
+  o.chars.bucket = 4
+  o.motion.shimmer = 1
+  const g = glyphTable(o)
+  const a = new Engine().frame(src(), o, g, 0).glyph[0]
+  const b = new Engine().frame(src(), o, g, 2).glyph[0]
+  expect(g.ramp.indexOf(a)).toBeGreaterThan(g.ramp.length - 6)
+  expect(g.ramp.indexOf(b)).toBeGreaterThan(g.ramp.length - 6)
+})

@@ -27,6 +27,7 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   const chars = folder('characters')
   chars.addBinding(s.chars, 'ramp', { options: opts(Object.keys(RAMPS)) })
   chars.addBinding(s.chars, 'custom')
+  num(chars, s.chars, 'bucket', 1, 5, 1)
   num(chars, s.chars, 'edge', 0, 1)
   num(chars, s.chars, 'edgeThreshold', 0, 1)
   chars.addBinding(s.chars, 'dither', { options: opts(['none', 'fs', 'atkinson']) })

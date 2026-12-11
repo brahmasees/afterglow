@@ -1,6 +1,7 @@
 import { cutoff } from '../image/background'
 import { lum } from '../image/tone'
 import { rampIndex } from '../chars/ramps'
+import { bucketOf, makeBuckets } from '../chars/buckets'
 import { ditherLevels } from '../chars/dither'
 import { sobel, edgeDir } from '../chars/edges'
 import type { Glyphs } from '../chars/glyphs'
@@ -8,6 +9,7 @@ import { GRADIENTS, gradientLut, parseHex } from '../color/gradient'
 import { kmeans, nearest } from '../color/palette'
 import { flowField } from '../motion/flow'
 import { makeNoise } from '../motion/loop'
+import { pickInBucket, shimmerField } from '../motion/shimmer'
 import { sweepOffset } from '../motion/sweep'
 import { sampleWarped, swayFields } from '../motion/warp'
 import type { Settings } from '../settings'
@@ -23,6 +25,7 @@ export class Engine {
   private dx = new Float32Array(0)
   private dy = new Float32Array(0)
   private px = new Float32Array(0)
+  private shim = new Float32Array(0)
   private n4 = makeNoise()
   private memo = new Map<string, unknown>()
   private memoSrc: SourceImage | null = null
@@ -45,6 +48,7 @@ export class Engine {
     this.dx = new Float32Array(n)
     this.dy = new Float32Array(n)
     this.px = new Float32Array(n * 3)
+    this.shim = new Float32Array(n)
   }
 
   frame(src: SourceImage, s: Settings, g: Glyphs, theta = 0): FrameBuffer {
@@ -61,6 +65,9 @@ export class Engine {
       sampleWarped(this.px, src.hi, src.hw, src.hh, cols, rows, this.dx, this.dy)
       grid = this.px
     }
+    const shim = c.bucket > 1 && m.shimmer > 0 ? this.shim : null
+    if (shim) shimmerField(shim, cols, rows, theta, this.n4)
+    const bk = shim ? this.cached(src, `b${nr}${c.bucket}`, () => ({ r: makeBuckets(nr, c.bucket), of: bucketOf(nr, c.bucket) })) : null
     const flow = m.flow.amp > 0 ? this.flow : null
     if (flow) flowField(flow, cols, rows, theta, m.flow, this.n4)
     const inv = c.invert
@@ -101,6 +108,10 @@ export class Engine {
       if (m.sweep.mode !== 'off' && pos > 0) {
         const v = Math.round(b * (nr - 1) + sweepOffset(i % cols, (i / cols) | 0, cols, rows, theta, m.sweep))
         pos = v < 1 ? 1 : v > nr - 1 ? nr - 1 : v
+      }
+      if (shim && bk && pos > 0) {
+        const [a, e] = bk.r[bk.of[pos]]
+        pos = pickInBucket(pos, a, e, shim[i], m.shimmer)
       }
       let gi = g.ramp[pos]
       let level = b
