@@ -1,4 +1,8 @@
-plan.md
 node_modules
 dist
 .DS_Store
+
+# markdown stays local, except the docs folder and the readme
+*.md
+!README.md
+!docs/**/*.md
