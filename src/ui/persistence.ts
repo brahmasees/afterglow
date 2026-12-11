@@ -3,7 +3,7 @@ import { type Settings, defaults } from '../settings'
 export function saveJson(s: Settings) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }))
-  a.download = 'ascii-settings.json'
+  a.download = 'afterglow-settings.json'
   a.click()
   URL.revokeObjectURL(a.href)
 }

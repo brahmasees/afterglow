@@ -12,5 +12,5 @@ export async function exportPng(c: Ctx, theta: number, size: number, v: ExportVi
   const out = renderStill(c, theta, size, v)
   const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/png'))
   if (!blob) throw new Error('png failed')
-  download(blob, `ascii-${size}.png`)
+  download(blob, `afterglow-${size}.png`)
 }
