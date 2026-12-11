@@ -1,6 +1,6 @@
 # Progress
 
-Current step: 4
+Current step: 5
 
 ## Step 0
 - [x] 0.1 repo and scaffold
@@ -41,3 +41,15 @@ Current step: 4
 - [x] 3.10 clahe
 - [x] 3.11 canvas color and tint
 - [x] 3.12 docs
+
+## Step 4
+- [x] 4.1 loop time and noise
+- [x] 4.2 flow
+- [x] 4.3 warp
+- [x] 4.4 sweep
+- [x] 4.5 shimmer
+- [x] 4.6 smoothing
+- [x] 4.7 hue drift and sparkle
+- [x] 4.8 transport
+- [x] 4.9 presets
+- [x] 4.10 docs

@@ -9,4 +9,5 @@ Read the pages in order.
 | [03-using-the-app.md](03-using-the-app.md) | The screen and its controls |
 | [04-choosing-characters.md](04-choosing-characters.md) | Ramps, edges, dithering |
 | [05-color.md](05-color.md) | Color modes and background |
+| [06-motion.md](06-motion.md) | How the animation works |
 | [glossary.md](glossary.md) | Words used in these pages |
