@@ -4,7 +4,7 @@ import { canvasColor } from './image/background'
 import { Engine } from './engine/frame'
 import { loadFile, loadUrl } from './image/load'
 import { type Raw, buildSource, makeRaw } from './image/source'
-import { draw } from './render/canvas2d'
+import { Renderer } from './render/canvas2d'
 import { defaults } from './settings'
 import { thetaOf } from './motion/loop'
 import { loadJson } from './ui/persistence'
@@ -19,6 +19,7 @@ const s = defaults()
 const engine = new Engine()
 const viewer = createViewer($<HTMLCanvasElement>('view'))
 const ascii = document.createElement('canvas')
+const renderer = new Renderer()
 let cover: ImageBitmap | null = null
 let raw: Raw | null = null
 let src: ReturnType<typeof buildSource> | null = null
@@ -43,10 +44,7 @@ function frame(now: number) {
   last = now
   if (!src || !cover || (!playing && !dirty)) return
   dirty = false
-  const w = 1200
-  ascii.width = w
-  ascii.height = Math.round((w / src.cols / s.charAspect) * src.rows)
-  draw(ascii, engine.frame(src, s, glyphs, thetaOf(t, s.motion.loopSec), dt || 1 / 60), glyphs, s, canvasColor(s.bg, src.border))
+  renderer.draw(ascii, engine.frame(src, s, glyphs, thetaOf(t, s.motion.loopSec), dt || 1 / 60), glyphs, s, canvasColor(s.bg, src.border), 1200)
   viewer.draw(ascii, cover)
   transport.show(thetaOf(t, s.motion.loopSec) / (2 * Math.PI))
 }

@@ -1,25 +1,52 @@
 import type { Glyphs } from '../chars/glyphs'
 import type { FrameBuffer } from '../engine/types'
 import type { Settings } from '../settings'
+import { type Atlas, buildAtlas, cellPx } from './atlas'
 
-// Plain fillText: simple but slow. Replaced by the glyph atlas in step 5.
-export function draw(c: HTMLCanvasElement, fb: FrameBuffer, g: Glyphs, s: Settings, bg: string) {
-  const ctx = c.getContext('2d')!
-  const cw = c.width / fb.cols
-  const ch = c.height / fb.rows
-  ctx.globalAlpha = 1
-  ctx.fillStyle = bg
-  ctx.fillRect(0, 0, c.width, c.height)
-  ctx.font = `${ch}px ${s.font}`
-  ctx.textBaseline = 'top'
-  for (let y = 0; y < fb.rows; y++)
-    for (let x = 0; x < fb.cols; x++) {
-      const i = y * fb.cols + x
-      const ch1 = g.list[fb.glyph[i]]
-      if (ch1 === ' ') continue
-      ctx.globalAlpha = fb.alpha[i]
-      ctx.fillStyle = `rgb(${fb.rgb[i * 3]},${fb.rgb[i * 3 + 1]},${fb.rgb[i * 3 + 2]})`
-      ctx.fillText(ch1, x * cw, y * ch)
+// Draw order: white glyph mask, then colors blended into it with source-in.
+export class Renderer {
+  private atlas: Atlas | null = null
+  private mask = document.createElement('canvas')
+  private colors = document.createElement('canvas') // one pixel per cell
+
+  draw(out: HTMLCanvasElement, fb: FrameBuffer, g: Glyphs, s: Settings, bg: string, targetW: number) {
+    const { cw, ch } = cellPx(targetW, fb.cols, s.charAspect)
+    const W = fb.cols * cw
+    const H = fb.rows * ch
+    if (out.width !== W || out.height !== H) (out.width = W), (out.height = H)
+    for (const c of [this.mask]) if (c.width !== W || c.height !== H) (c.width = W), (c.height = H)
+    this.colors.width = fb.cols
+    this.colors.height = fb.rows
+
+    const key = `${g.list.join('')}|${s.font}|${cw}|${ch}`
+    if (this.atlas?.key !== key) this.atlas = buildAtlas(g.list, s.font, cw, ch)
+
+    const m = this.mask.getContext('2d')!
+    m.globalCompositeOperation = 'source-over'
+    m.clearRect(0, 0, W, H)
+    const blank = g.list.indexOf(' ')
+    for (let y = 0; y < fb.rows; y++)
+      for (let x = 0; x < fb.cols; x++) {
+        const gi = fb.glyph[y * fb.cols + x]
+        if (gi !== blank) m.drawImage(this.atlas.canvas, gi * cw, 0, cw, ch, x * cw, y * ch, cw, ch)
+      }
+
+    const cc = this.colors.getContext('2d')!
+    const img = cc.createImageData(fb.cols, fb.rows)
+    for (let i = 0; i < fb.cols * fb.rows; i++) {
+      img.data[i * 4] = fb.rgb[i * 3]
+      img.data[i * 4 + 1] = fb.rgb[i * 3 + 1]
+      img.data[i * 4 + 2] = fb.rgb[i * 3 + 2]
+      img.data[i * 4 + 3] = fb.alpha[i] * 255
     }
-  ctx.globalAlpha = 1
+    cc.putImageData(img, 0, 0)
+    m.globalCompositeOperation = 'source-in'
+    m.imageSmoothingEnabled = false
+    m.drawImage(this.colors, 0, 0, W, H)
+
+    const o = out.getContext('2d')!
+    o.fillStyle = bg
+    o.fillRect(0, 0, W, H)
+    o.drawImage(this.mask, 0, 0)
+  }
 }
