@@ -2,12 +2,14 @@ import type { Glyphs } from '../chars/glyphs'
 import type { FrameBuffer } from '../engine/types'
 import type { Settings } from '../settings'
 import { type Atlas, buildAtlas, cellPx } from './atlas'
+import { Glow } from './glow'
 
 // Draw order: white glyph mask, then colors blended into it with source-in.
 export class Renderer {
   private atlas: Atlas | null = null
   private mask = document.createElement('canvas')
   private colors = document.createElement('canvas') // one pixel per cell
+  private glow = new Glow()
 
   draw(out: HTMLCanvasElement, fb: FrameBuffer, g: Glyphs, s: Settings, bg: string, targetW: number) {
     const { cw, ch } = cellPx(targetW, fb.cols, s.charAspect)
@@ -40,13 +42,14 @@ export class Renderer {
       img.data[i * 4 + 3] = fb.alpha[i] * 255
     }
     cc.putImageData(img, 0, 0)
-    m.globalCompositeOperation = 'source-in'
-    m.imageSmoothingEnabled = false
-    m.drawImage(this.colors, 0, 0, W, H)
 
     const o = out.getContext('2d')!
     o.fillStyle = bg
     o.fillRect(0, 0, W, H)
+    if (!s.bg.light && s.glow.strength > 0) this.glow.apply(o, this.mask, fb, s.glow, s.glow.strength)
+    m.globalCompositeOperation = 'source-in'
+    m.imageSmoothingEnabled = false
+    m.drawImage(this.colors, 0, 0, W, H)
     o.drawImage(this.mask, 0, 0)
   }
 }

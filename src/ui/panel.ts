@@ -79,6 +79,11 @@ export function createPanel(container: HTMLElement, s: Settings, onChange: () =>
   num(motion, s.motion, 'hue', 0, 40, 1, 'hue drift')
   num(motion, s.motion, 'sparkle', 0, 1)
 
+  const glow = folder('glow')
+  num(glow, s.glow, 'radius', 0, 30, 0.5)
+  num(glow, s.glow, 'strength', 0, 2)
+  num(glow, s.glow, 'threshold', 0, 1)
+
   const file = folder('settings')
   const pick = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' })
   pick.onchange = async () => pick.files?.[0] && (await loadJson(pick.files[0], s), refreshAll())
